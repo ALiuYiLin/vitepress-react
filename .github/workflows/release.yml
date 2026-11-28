@@ -65,12 +65,42 @@ jobs:
           # 发布流程不跑浏览器测试，跳过 Chromium 下载
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
 
+      # changesets/action 有两种模式：
+      #   有 pending changeset → 只开 / 更新 Version Packages PR（不发布）
+      #   没有 changeset      → 发布当前版本（已发布则自动跳过）
+      # 先探测状态，只有真正要发布时才构建 + 测试，避免"只开版本 PR"的 run
+      # 白跑一遍 build + test。
+      - name: Detect pending changesets
+        id: pending
+        run: |
+          set -euo pipefail
+          files=$(ls .changeset/*.md 2>/dev/null | grep -v '/README.md' || true)
+          if [ -n "$files" ]; then
+            echo "has=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check if current version is already published
+        id: registry
+        if: steps.pending.outputs.has == 'false'
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          if npm view "vitepress-react@$version" version >/dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
       # 发布的是 dist/ 产物，构建必须发生在 changesets/action 之前
       - name: Build
+        if: steps.pending.outputs.has == 'false' && steps.registry.outputs.published == 'false'
         run: pnpm build
 
       # 不跑 e2e（需要浏览器与站点构建）；类型 + 单元测试作为发布门禁
       - name: Test (types + unit)
+        if: steps.pending.outputs.has == 'false' && steps.registry.outputs.published == 'false'
         run: pnpm test:types && pnpm test:unit
 
       # 有 changeset → 开/更新 Version Packages PR（不发布）；
