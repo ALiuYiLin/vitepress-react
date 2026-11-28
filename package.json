@@ -94,8 +94,7 @@
     "changeset": "changeset",
     "changeset:status": "changeset status --verbose",
     "changeset:version": "changeset version",
-    "changeset:publish": "changeset publish --tag latest",
-    "release": "pnpm changeset:version && pnpm build && git add package.json CHANGELOG.md THIRD-PARTY-NOTICES.md .changeset && git commit -m \"chore: release\" && pnpm changeset:publish && git push origin HEAD --tags"
+    "changeset:publish": "changeset publish --tag latest"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm lint-staged"
