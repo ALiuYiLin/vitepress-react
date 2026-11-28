@@ -31,7 +31,9 @@ describe('relative base served from a deep subpath', () => {
 
   test('sidebar navigation is client-side and lands on the right url', async () => {
     await mark()
-    await t.page.click(`.VPSidebar a[href="${SUB_PREFIX}sub/page.html"]`)
+    // 预渲染 HTML 里的站内链接是逐页相对路径(React 水合不会像 Vue 那样
+    // 把属性重写成运行期绝对 URL),所以按 href 结尾匹配。
+    await t.page.click('.VPSidebar a[href$="sub/page.html"]')
     await t.page.waitForFunction(() =>
       document.querySelector('h1')?.textContent?.includes('Sub page')
     )

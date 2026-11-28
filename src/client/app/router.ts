@@ -14,6 +14,11 @@ export type { Route } from '../shared'
 
 const fakeHost = 'http://a.com'
 
+/** 去掉末尾的 index.html:/sub/index.html → /sub/ */
+function normalizeHref(href: string): string {
+  return href.replace(/(^|\/)index\.html(?=[?#]|$)/g, '$1') || '/'
+}
+
 export interface PageModule {
   __pageData: PageData
   default: ComponentType
@@ -46,6 +51,8 @@ export function createRouter(
       return store.state.route
     },
     async go(href, options) {
+      // 与 Vue 版一致:地址栏不保留 index.html(/foo/index.html → /foo/)
+      href = normalizeHref(href)
       if ((await router.onBeforeRouteChange?.(href)) === false) return
       // 首帧(initialLoad)时 store 还停在默认 notFound 路由;即使 URL 与
       // 初始 route.path 相同也要真正加载页面模块,否则 Content 会以 404
@@ -184,8 +191,16 @@ export function createRouter(
     )
 
     window.addEventListener('popstate', () => {
-      const { pathname, search, hash } = window.location
-      void router.go(pathname + search + hash, { replace: true })
+      // 浏览器前进/后退时 location 已经是目标地址,不能再走 changeRoute 的
+      // “同路径短路”——那会误判为同页 hash 跳转而跳过页面加载。
+      const href = normalizeHref(
+        window.location.pathname + window.location.search + window.location.hash
+      )
+      void (async () => {
+        if ((await router.onBeforeRouteChange?.(href)) === false) return
+        await loadPage(href)
+        await router.onAfterRouteChange?.(href)
+      })()
     })
 
     // 地址栏手改 hash / 浏览器前进后退到另一个 fragment:只同步 hash+query,

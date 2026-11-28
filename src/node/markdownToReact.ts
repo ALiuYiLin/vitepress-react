@@ -39,6 +39,7 @@ import {
 } from './markdown/deadLinks'
 import { inferDescription, inferTitle } from './markdown/pageMeta'
 import { createReactPageSrc } from './markdown/buildReactPageModule'
+import { collectContentAssets } from './markdown/contentAssets'
 import {
   getCachedCompileResult,
   getResolutionCache,
@@ -206,12 +207,19 @@ export async function createMarkdownToReactRenderFn(
     const scopedCssEnabled = Boolean(
       siteConfig.site?.themeConfig?.markdownScopedCss
     )
+    // 正文资源:public 资源 withBase()、源码资源转 Vite asset import
+    const contentAssets = collectContentAssets(html, {
+      srcDir,
+      publicDir: siteConfig?.publicDir || undefined,
+      file: env.realPath ?? file
+    })
     const reactSrc = createReactPageSrc(
-      html,
+      contentAssets.html,
       sfcBlocks,
       pageData,
       jsxStore,
-      scopedCssEnabled
+      scopedCssEnabled,
+      contentAssets
     )
 
     debug(`[render] ${file} in ${Date.now() - start}ms.`)
