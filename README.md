@@ -14,10 +14,6 @@ To check out docs, visit the [site](https://aliuyilin.github.io/vitepress-react/
 
 Detailed changes for each release are documented in the [CHANGELOG](https://github.com/ALiuYiLin/vitepress-react/blob/main/CHANGELOG.md).
 
-## Contribution
-
-Please make sure to read the [Contributing Guide](https://github.com/ALiuYiLin/vitepress-react/blob/main/.github/contributing.md) before making a pull request.
-
 ## License
 
 [MIT](https://github.com/ALiuYiLin/vitepress-react/blob/main/LICENSE)
