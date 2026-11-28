@@ -31,7 +31,7 @@ VitePress 自定义主题是一个对象，该对象具有如下接口：
 
 ```ts
 import type { ComponentType } from 'react'
-import type { Router, SiteData } from '@10coding/vitepress-react'
+import type { Router, SiteData } from 'vitepress-react'
 
 interface Theme {
   /** 每个页面的根布局组件(props 不限;框架以无参方式渲染) */
@@ -55,7 +55,7 @@ interface EnhanceAppContext {
 主题入口文件需要将主题对象作为默认导出来导出。**建议用 `defineTheme()` 包一层**(或给对象字面量加 `satisfies Theme`)以获得类型约束——直接写裸对象只有字面量推断,拼错键名(如 `compnents`)、把 `components` 覆盖表写成非内部组件名、字段值类型不对,都不会报错:
 
 ```ts [.vitepress-react/theme/index.ts]
-import { defineTheme } from '@10coding/vitepress-react'
+import { defineTheme } from 'vitepress-react'
 import Layout from './Layout.tsx'
 
 export default defineTheme({
@@ -84,7 +84,7 @@ export default { Layout, components: { VPNavBar: MyNavBar } } satisfies Theme
 最基本的布局组件需要渲染 [`<Content />`](../reference/runtime-api#content)，它负责输出当前页面的 markdown 内容：
 
 ```tsx [.vitepress-react/theme/Layout.tsx]
-import { Content } from '@10coding/vitepress-react'
+import { Content } from 'vitepress-react'
 
 export default function Layout() {
   return (
@@ -99,7 +99,7 @@ export default function Layout() {
 上面的布局只是把每个页面的 markdown 渲染为 HTML。我们添加的第一个改进是处理 404 错误：
 
 ```tsx [.vitepress-react/theme/Layout.tsx]
-import { Content, useData } from '@10coding/vitepress-react'
+import { Content, useData } from 'vitepress-react'
 
 export default function Layout() {
   const { page } = useData()
@@ -132,7 +132,7 @@ layout: home
 主题据此分支渲染：
 
 ```tsx [.vitepress-react/theme/Layout.tsx]
-import { Content, useData } from '@10coding/vitepress-react'
+import { Content, useData } from 'vitepress-react'
 
 export default function Layout() {
   const { page, frontmatter } = useData()
@@ -165,7 +165,7 @@ export default function Layout() {
 当然你可以把布局拆成多个组件：
 
 ```tsx [.vitepress-react/theme/Layout.tsx]
-import { useData } from '@10coding/vitepress-react'
+import { useData } from 'vitepress-react'
 import NotFound from './NotFound.tsx'
 import Home from './Home.tsx'
 import Page from './Page.tsx'
@@ -188,7 +188,7 @@ export default function Layout() {
 ```
 
 ```tsx [.vitepress-react/theme/Page.tsx]
-import { Content } from '@10coding/vitepress-react'
+import { Content } from 'vitepress-react'
 
 export default function Page() {
   return <Content />
@@ -199,11 +199,11 @@ export default function Page() {
 
 ## 基于默认主题布局组合 {#composing-with-the-default-layout}
 
-不必从零自绘：默认主题的 `Layout` 是**自包含的普通 React 组件**（内部自己读取数据并渲染 SkipLink/导航/侧栏/内容/页脚），可以直接从 `@10coding/vitepress-react/theme` 导入，在自己的主题 `Layout` 里按条件**整页复用**，只对特定页面走自定义分支。
+不必从零自绘：默认主题的 `Layout` 是**自包含的普通 React 组件**（内部自己读取数据并渲染 SkipLink/导航/侧栏/内容/页脚），可以直接从 `vitepress-react/theme` 导入，在自己的主题 `Layout` 里按条件**整页复用**，只对特定页面走自定义分支。
 
 ```tsx [.vitepress-react/theme/Layout.tsx]
-import Theme from '@10coding/vitepress-react/theme'
-import { Content, useData } from '@10coding/vitepress-react'
+import Theme from 'vitepress-react/theme'
+import { Content, useData } from 'vitepress-react'
 
 export default function CustomLayout() {
   const { frontmatter } = useData()
@@ -235,8 +235,8 @@ layout: custom
 接线时用 `extends` 继承默认主题的其余能力，再覆盖 `Layout`：
 
 ```ts [.vitepress-react/theme/index.ts]
-import { defineTheme } from '@10coding/vitepress-react'
-import Theme from '@10coding/vitepress-react/theme'
+import { defineTheme } from 'vitepress-react'
+import Theme from 'vitepress-react/theme'
 import CustomLayout from './Layout.tsx'
 
 export default defineTheme({
@@ -247,7 +247,7 @@ export default defineTheme({
 
 几个注意点：
 
-- **导入来源**：`Layout` 不在 `@10coding/vitepress-react` 根导出里（那里只有 `useData`/`Content` 等）；默认主题要写 `@10coding/vitepress-react/theme`。
+- **导入来源**：`Layout` 不在 `vitepress-react` 根导出里（那里只有 `useData`/`Content` 等）；默认主题要写 `vitepress-react/theme`。
 - **组合粒度**：默认 `Layout` 是自包含组件、不接受 `children`，但它提供与 Vue 上游对齐的**具名插槽 props**（camelCase，如 `asideOutlineBefore`/`layoutTop`），可不动默认结构在指定位置注入内容；默认主题内部组合树还可用 `Theme.components` 注册表按名覆盖（含叶子组件）。两者详见[扩展默认主题](./extending-default-theme)。若连插槽与注册表都不够（要改变整体骨架），再整页自绘或复制一份布局组件自己拼（上面的[构建布局](#building-a-layout)列了全部可拆分部件思路）。
 - **在默认布局外面再包一层**（如全站顶部横幅）是允许的：把 `<Theme.Layout />` 放进自己的容器即可。
 - **404**：本项目 已废弃 `Theme.NotFound`，按 `page.isNotFound` 分支（参考[构建布局](#building-a-layout)里的 404 处理）；不特殊处理时让它走 `<Theme.Layout />` 也可以。
@@ -307,7 +307,7 @@ export default {
 
 ```ts [.vitepress-react/config.ts]
 import baseConfig from 'awesome-vitepress-theme/config'
-import { defineConfig } from '@10coding/vitepress-react'
+import { defineConfig } from 'vitepress-react'
 import type { ThemeConfig } from 'awesome-vitepress-theme'
 
 export default defineConfig({

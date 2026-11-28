@@ -1,10 +1,10 @@
 # VitePress React 📝💨
 
-[![npm](https://img.shields.io/npm/v/@10coding/vitepress-react/next)](https://www.npmjs.com/package/@10coding/vitepress-react/v/next)
+[![npm](https://img.shields.io/npm/v/vitepress-react/next)](https://www.npmjs.com/package/vitepress-react/v/next)
 
 ---
 
-**VitePress React** (published as `@10coding/vitepress-react`) is an independent, React-powered static site generator. Its configuration schema, default theme and markdown behavior are designed to be API-compatible with [VitePress](https://github.com/vuejs/vitepress) (the Vue-based original), while the runtime, theme and the markdown→page pipeline are a ground-up React rewrite on top of [Vite](https://github.com/vitejs/vite) and [React 19](https://react.dev). Write docs in Markdown, sprinkle in React components, expressions and theme components.
+**VitePress React** (published as `vitepress-react`) is an independent, React-powered static site generator. Its configuration schema, default theme and markdown behavior are designed to be API-compatible with [VitePress](https://github.com/vuejs/vitepress) (the Vue-based original), while the runtime, theme and the markdown→page pipeline are a ground-up React rewrite on top of [Vite](https://github.com/vitejs/vite) and [React 19](https://react.dev). Write docs in Markdown, sprinkle in React components, expressions and theme components.
 
 ## Documentation
 

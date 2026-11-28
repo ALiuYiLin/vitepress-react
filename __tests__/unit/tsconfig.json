@@ -12,8 +12,8 @@
       "client/*": ["../../src/client/*"],
       "node/*": ["../../src/node/*"],
       "shared/*": ["../../src/shared/*"],
-      "@10coding/vitepress-react": ["../../src/client/index.ts"],
-      "@10coding/vitepress-react/theme": ["../../theme.d.ts"]
+      "vitepress-react": ["../../src/client/index.ts"],
+      "vitepress-react/theme": ["../../theme.d.ts"]
     }
   }
 }

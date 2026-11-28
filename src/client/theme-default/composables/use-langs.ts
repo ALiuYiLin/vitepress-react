@@ -1,4 +1,4 @@
-import { useData, useRoute } from '@10coding/vitepress-react'
+import { useData, useRoute } from 'vitepress-react'
 
 type VpLocale = {
   label?: string

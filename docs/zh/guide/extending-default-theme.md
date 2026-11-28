@@ -24,7 +24,7 @@ VitePress 默认的主题已经针对文档进行了优化，并且可以进行�
 默认主题的样式以 [CSS 变量](https://github.com/ALiuYiLin/vitepress-react/blob/main/src/client/theme-default/styles/vars.css) 为主。在主题入口导入自定义 css 并覆盖变量即可：
 
 ```ts [.vitepress-react/theme/index.ts]
-import Theme from '@10coding/vitepress-react/theme'
+import Theme from 'vitepress-react/theme'
 import './custom.css'
 
 export default Theme
@@ -40,10 +40,10 @@ export default Theme
 
 ## 使用自定义字体 {#using-different-fonts}
 
-默认主题使用 [Inter](https://rsms.me/inter/) 作为默认字体并打包进产物。如果不想打包 Inter，请从 `@10coding/vitepress-react/theme-without-fonts` 导入主题：
+默认主题使用 [Inter](https://rsms.me/inter/) 作为默认字体并打包进产物。如果不想打包 Inter，请从 `vitepress-react/theme-without-fonts` 导入主题：
 
 ```ts [.vitepress-react/theme/index.ts]
-import Theme from '@10coding/vitepress-react/theme-without-fonts'
+import Theme from 'vitepress-react/theme-without-fonts'
 import './my-fonts.css'
 
 export default Theme
@@ -58,7 +58,7 @@ export default Theme
 ```
 
 ::: warning
-如果使用诸如[团队页](../reference/default-theme-team-page)这类组件，也请从 `@10coding/vitepress-react/theme-without-fonts` 导入它们。
+如果使用诸如[团队页](../reference/default-theme-team-page)这类组件，也请从 `vitepress-react/theme-without-fonts` 导入它们。
 :::
 
 若字体是本地 `@font-face` 文件，它会被当作资源放进 `.vitepress-react/dist/assets`（带哈希文件名）。需要预加载时，使用 [transformHead](../reference/site-config#transformhead) 构建钩子：
@@ -90,7 +90,7 @@ export default {
 
 本项目 是 React，**没有 Vue 的 `app.component` 全局注册机制**（`EnhanceAppContext` 里的 `registerComponent` 为未来预留，当前不会渲染到 md 页面）。可用方案：
 
-1. **页面级导入**（推荐）：在用到该组件的每个 md 页面的 `<script>` 顶层 `import`，正文用大写标签（见[在 Markdown 中使用 React](./using-react#using-components)）。默认主题导出的组件（`VPBadge`、`VPTeamMembers`、`VPTeamPage` 等）也按此导入，或在 markdown 里直接用 `@10coding/vitepress-react/theme` 自动导入的标签名。
+1. **页面级导入**（推荐）：在用到该组件的每个 md 页面的 `<script>` 顶层 `import`，正文用大写标签（见[在 Markdown 中使用 React](./using-react#using-components)）。默认主题导出的组件（`VPBadge`、`VPTeamMembers`、`VPTeamPage` 等）也按此导入，或在 markdown 里直接用 `vitepress-react/theme` 自动导入的标签名。
 2. **Layout 插槽**：若组件需要出现在“每个页面”的固定位置（例如全站横幅、大纲上方卡片），用下一节的 Layout 具名插槽。
 3. **内部组件覆盖**：想替换默认主题某个内部组件（如 `VPNavBar`）本身，用[内部组件覆盖](#overriding-internal-components)的 `Theme.components` 注册表。
 
@@ -104,8 +104,8 @@ Vue 默认主题的 `<Layout/>` 提供具名插槽（如 `<template #aside-outli
 接线方式：在自定义主题的 `Layout` 里包一层默认 `Layout`，把插槽作为 props 传入（主题对象用 `defineTheme` 定义以获得类型约束，见[自定义主题](./custom-theme#theme-interface)）：
 
 ```ts [.vitepress-react/theme/index.ts]
-import { defineTheme } from '@10coding/vitepress-react'
-import Theme from '@10coding/vitepress-react/theme'
+import { defineTheme } from 'vitepress-react'
+import Theme from 'vitepress-react/theme'
 import { MyLayout } from './MyLayout.tsx'
 
 export default defineTheme({
@@ -115,7 +115,7 @@ export default defineTheme({
 ```
 
 ```tsx [.vitepress-react/theme/MyLayout.tsx]
-import { Layout } from '@10coding/vitepress-react/theme'
+import { Layout } from 'vitepress-react/theme'
 
 /** 大纲上方注入的内容(等价 Vue 的 #aside-outline-before) */
 function MyOutlineTop() {
@@ -163,8 +163,8 @@ export function MyLayout() {
 Vue 版用 Vite alias 替换 `VPNavBar.vue` 等内部组件；React 实现 以编译产物发布、内部都是相对路径 import，alias 无法稳定命中，因此提供等价的**主题级组件注册表** `Theme.components`——把“按内部组件名覆盖”移到渲染期解析（用 `defineTheme` 包一层可让 `components` 的 key 受 `THEME_COMPONENT_NAMES` 约束，拼错组件名会立即报错）：
 
 ```ts [.vitepress-react/theme/index.ts]
-import { defineTheme } from '@10coding/vitepress-react'
-import Theme from '@10coding/vitepress-react/theme'
+import { defineTheme } from 'vitepress-react'
+import Theme from 'vitepress-react/theme'
 import { MyNavBar } from './MyNavBar.tsx'
 
 export default defineTheme({

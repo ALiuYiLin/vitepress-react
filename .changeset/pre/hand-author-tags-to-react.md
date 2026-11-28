@@ -1,5 +1,5 @@
 ---
-'@10coding/vitepress-react': patch
+'vitepress-react': patch
 ---
 
 Author-written tags in markdown (HTML tags and component tags) are now handed to

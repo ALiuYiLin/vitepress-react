@@ -6,7 +6,7 @@ import {
   type CSSProperties,
   type MouseEvent
 } from 'react'
-import { onContentUpdated, useData } from '@10coding/vitepress-react'
+import { onContentUpdated, useData } from 'vitepress-react'
 
 import { useThemeComponent } from '../composables/use-theme-component'
 import { resolveTitle } from '../composables/use-active-anchor'

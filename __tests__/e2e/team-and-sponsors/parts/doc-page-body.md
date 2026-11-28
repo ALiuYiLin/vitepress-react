@@ -1,5 +1,5 @@
 <script setup>
-import { VPTeamMembers, VPSponsors } from '@10coding/vitepress-react/theme'
+import { VPTeamMembers, VPSponsors } from 'vitepress-react/theme'
 import { members, friends, sponsors } from './data'
 </script>
 

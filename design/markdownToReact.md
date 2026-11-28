@@ -198,7 +198,7 @@ pageData、jsxStore、scopedCssEnabled。步骤:
 `extractComponentNames` 从「imports + restModule + pageCode」里收集**模块顶层、首字母
 大写**的标识符(function/const/class 声明、export { A as B }、各种 import 形式)。
 再扫描“机器 HTML + jsxStore 原文”里出现过的主题标签(`Badge`→`VPBadge` 等,经
-`THEME_MD_TAGS` 映射)并自动补 `import … from '@10coding/vitepress-react/theme'`
+`THEME_MD_TAGS` 映射)并自动补 `import … from 'vitepress-react/theme'`
 (代码块内容在 HTML 中已被转义,不会误扫)。该集合传给串行器决定大写标签是组件还是
 未知组件。
 

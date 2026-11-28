@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useData } from '@10coding/vitepress-react'
+import { useData } from 'vitepress-react'
 
 import '../styles/components/vp-doc-footer-last-updated.scoped.css'
 

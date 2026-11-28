@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
-import { inBrowser, useData } from '@10coding/vitepress-react'
+import { inBrowser, useData } from 'vitepress-react'
 
 import { useThemeComponent } from '../composables/use-theme-component'
 import { NavContext } from '../nav-context'

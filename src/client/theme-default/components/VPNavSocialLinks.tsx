@@ -1,4 +1,4 @@
-import { useData } from '@10coding/vitepress-react'
+import { useData } from 'vitepress-react'
 
 import { useNavOverflow } from '../composables/use-nav-overflow'
 import { VPSocialLinks, type VpSocialLink } from './vp-social-links'

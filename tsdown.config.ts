@@ -732,7 +732,7 @@ const client: UserConfig = {
   deps: {
     // self-imports and dev-server virtual modules, resolved at site build time
     neverBundle: [
-      /^@10coding\/vitepress-react(?:\/|$)/,
+      /^vitepress-react(?:\/|$)/,
       /^react(?:\/|$)/,
       /^react-dom(?:\/|$)/,
       '@siteData',

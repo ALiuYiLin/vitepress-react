@@ -1,4 +1,4 @@
-import { defineConfig } from '@10coding/vitepress-react'
+import { defineConfig } from 'vitepress-react'
 
 export default defineConfig({
   themeConfig: {

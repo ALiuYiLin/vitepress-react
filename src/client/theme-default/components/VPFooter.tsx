@@ -1,4 +1,4 @@
-import { useData } from '@10coding/vitepress-react'
+import { useData } from 'vitepress-react'
 
 import { useLayout } from '../composables/use-layout'
 import '../styles/components/VPFooter.scoped.css'

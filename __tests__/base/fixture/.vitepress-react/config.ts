@@ -1,4 +1,4 @@
-import { defineConfig } from '@10coding/vitepress-react'
+import { defineConfig } from 'vitepress-react'
 
 const mode = process.env.VP_TEST_MODE || 'relative'
 

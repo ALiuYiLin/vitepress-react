@@ -1,5 +1,5 @@
 {
-  "name": "@10coding/vitepress-react",
+  "name": "vitepress-react",
   "version": "2.0.0-alpha.24",
   "description": "Vite & React powered static site generator",
   "keywords": [

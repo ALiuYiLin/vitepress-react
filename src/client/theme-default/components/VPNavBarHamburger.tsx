@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useData } from '@10coding/vitepress-react'
+import { useData } from 'vitepress-react'
 
 import { setScreenTriggerEl } from '../composables/use-nav'
 const cx = (...c: (string | false | undefined | null)[]) =>

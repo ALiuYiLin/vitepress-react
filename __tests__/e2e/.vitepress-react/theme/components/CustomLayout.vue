@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import DefaultTheme from '@10coding/vitepress-react/theme'
+import DefaultTheme from 'vitepress-react/theme'
 
 import HomeHeroCopy from './HomeHeroCopy.vue'
 

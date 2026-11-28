@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { useData } from '@10coding/vitepress-react'
+import { useData } from 'vitepress-react'
 
 import { useThemeComponent } from '../composables/use-theme-component'
 import { useAppearanceSwitch } from '../composables/use-nav'

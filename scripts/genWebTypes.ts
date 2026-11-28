@@ -44,7 +44,7 @@ const webTypes = {
         {
           name: 'Badge',
           source: {
-            module: '@10coding/vitepress-react/theme',
+            module: 'vitepress-react/theme',
             symbol: 'VPBadge'
           },
           description:

@@ -7,7 +7,7 @@ import {
   type PointerEvent,
   type ReactNode
 } from 'react'
-import { useRoute } from '@10coding/vitepress-react'
+import { useRoute } from 'vitepress-react'
 
 import { useThemeComponent } from '../composables/use-theme-component'
 import { useFlyout } from '../composables/use-flyout'

@@ -15,7 +15,7 @@ description: 使用动态路由和数据加载器将 VitePress 连接到无头 C
 
     ```js
     // posts/[id].paths.js
-    import { loadEnv } from '@10coding/vitepress-react'
+    import { loadEnv } from 'vitepress-react'
 
     const env = loadEnv('', process.cwd())
     ```
@@ -46,7 +46,7 @@ description: 使用动态路由和数据加载器将 VitePress 连接到无头 C
 
     ```md
     <script>
-    import { useData } from '@10coding/vitepress-react'
+    import { useData } from 'vitepress-react'
 
     const { params } = useData()
     </script>

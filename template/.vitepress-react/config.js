@@ -1,4 +1,4 @@
-import { defineConfig } from '@10coding/vitepress-react'
+import { defineConfig } from 'vitepress-react'
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({<% if (srcDir) { %>

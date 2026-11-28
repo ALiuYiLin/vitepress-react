@@ -1,4 +1,4 @@
-import { defineRoutes } from '@10coding/vitepress-react'
+import { defineRoutes } from 'vitepress-react'
 
 import paths from './paths'
 

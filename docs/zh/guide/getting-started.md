@@ -22,26 +22,26 @@ VitePress 可以单独使用，也可以安装到现有项目中。在这两种�
 ::: code-group
 
 ```sh [npm]
-$ npm add -D @10coding/vitepress-react@next
+$ npm add -D vitepress-react@next
 ```
 
 ```sh [pnpm]
-$ pnpm add -D @10coding/vitepress-react@next
+$ pnpm add -D vitepress-react@next
 ```
 
 ```sh [yarn]
-$ yarn add -D @10coding/vitepress-react@next
+$ yarn add -D vitepress-react@next
 ```
 
 ```sh [bun]
-$ bun add -D @10coding/vitepress-react@next
+$ bun add -D vitepress-react@next
 ```
 
 :::
 
 ::: tip 注意
 
-VitePress 是仅 ESM 的软件包。不要使用 `require()` 导入它，并确保最新的 `package.json` 包含 `"type": "module"`，或者更改相关文件的文件扩展名，例如 `.vitepress-react/config.js` 到 `.mjs`/`.mts`。更多详情请参考 [Vite 故障排除指南](http://vite.dev/guide/troubleshooting.html#this-package-is-esm-only)。此外，在异步 CJS 上下文中，可以使用 `await import('@10coding/vitepress-react')` 代替。
+VitePress 是仅 ESM 的软件包。不要使用 `require()` 导入它，并确保最新的 `package.json` 包含 `"type": "module"`，或者更改相关文件的文件扩展名，例如 `.vitepress-react/config.js` 到 `.mjs`/`.mts`。更多详情请参考 [Vite 故障排除指南](http://vite.dev/guide/troubleshooting.html#this-package-is-esm-only)。此外，在异步 CJS 上下文中，可以使用 `await import('vitepress-react')` 代替。
 
 :::
 
@@ -78,8 +78,8 @@ $ bun vitepress-react init
 `react` / `react-dom`(React 19)是本包的**必需 peerDependencies**:站点运行时(hydration)与 md 页面编译产物的 JSX runtime 都要从**宿主根**解析 react,而 strict pnpm 只会把宿主直接声明的依赖放在根上——所以宿主项目必须能解析到它们。
 
 - **npm(≥ 7)**:安装本包时会自动安装 peer,上面一条命令即可。
-- **pnpm / yarn**:需要显式安装:`pnpm add -D @10coding/vitepress-react react react-dom`(pnpm 默认不自动安装 peer)。
-- 用 `vitepress-react init` 搭建的站点会自动把 `@10coding/vitepress-react`、`react`、`react-dom` 写入 `devDependencies`;之后只需 `pnpm install` / `npm install` 即可启动,无需再手动添加。
+- **pnpm / yarn**:需要显式安装:`pnpm add -D vitepress-react react react-dom`(pnpm 默认不自动安装 peer)。
+- 用 `vitepress-react init` 搭建的站点会自动把 `vitepress-react`、`react`、`react-dom` 写入 `devDependencies`;之后只需 `pnpm install` / `npm install` 即可启动,无需再手动添加。
 
 :::
 

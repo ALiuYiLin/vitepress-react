@@ -1,4 +1,4 @@
-import { useData } from '@10coding/vitepress-react'
+import { useData } from 'vitepress-react'
 
 import { useThemeComponent } from '../composables/use-theme-component'
 import { useEditLink } from '../composables/use-edit-link'

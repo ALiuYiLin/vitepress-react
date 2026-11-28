@@ -6,11 +6,7 @@ import { fileURLToPath, URL } from 'node:url'
 import getPort from 'get-port'
 import { nanoid } from 'nanoid'
 import { chromium } from 'playwright-chromium'
-import {
-  createServer,
-  scaffold,
-  ScaffoldThemeType
-} from '@10coding/vitepress-react'
+import { createServer, scaffold, ScaffoldThemeType } from 'vitepress-react'
 
 const tempDir = fileURLToPath(new URL('./.temp', import.meta.url))
 const getTempRoot = () => path.join(tempDir, nanoid())
@@ -127,7 +123,7 @@ test('init injects framework + react devDependencies when writing scripts', asyn
 
   const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'))
   expect(pkg.scripts).toMatchObject({ dev: 'vitepress-react dev' })
-  expect(pkg.devDependencies['@10coding/vitepress-react']).toMatch(/^\^/)
+  expect(pkg.devDependencies['vitepress-react']).toMatch(/^\^/)
   expect(pkg.devDependencies.react).toBe('^19.0.0')
   expect(pkg.devDependencies['react-dom']).toBe('^19.0.0')
 })

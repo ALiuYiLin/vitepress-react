@@ -1,6 +1,6 @@
 import * as React from 'react'
 
-import { useData } from '@10coding/vitepress-react'
+import { useData } from 'vitepress-react'
 
 import { normalizeLink } from '../support/utils'
 import '../styles/components/VPButton.scoped.css'

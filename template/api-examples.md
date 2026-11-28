@@ -10,7 +10,7 @@ The main `useData()` API can be used to access site, theme, and page data for th
 
 ```md
 <script>
-import { useData } from '@10coding/vitepress-react'
+import { useData } from 'vitepress-react'
 
 const { theme, page } = useData()
 </script>
@@ -23,7 +23,7 @@ const { theme, page } = useData()
 ```
 
 <script>
-import { useData } from '@10coding/vitepress-react'
+import { useData } from 'vitepress-react'
 
 const { theme, page } = useData()
 </script>

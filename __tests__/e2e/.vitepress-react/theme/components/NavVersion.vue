@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useRoute } from '@10coding/vitepress-react'
-import VPNavMenuGroup from '@10coding/vitepress-react/dist/client/theme-default/components/VPNavMenuGroup.vue'
+import { useRoute } from 'vitepress-react'
+import VPNavMenuGroup from 'vitepress-react/dist/client/theme-default/components/VPNavMenuGroup.vue'
 import { computed } from 'vue'
 
 const props = defineProps<{

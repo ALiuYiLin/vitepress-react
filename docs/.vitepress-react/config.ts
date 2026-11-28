@@ -2,7 +2,7 @@ import {
   defineConfig,
   resolveSiteDataByRoute,
   type HeadConfig
-} from '@10coding/vitepress-react'
+} from 'vitepress-react'
 import jsxScopedVitePlugin from '@10coding/vite-plugin-jsx-scoped'
 import {
   groupIconMdPlugin,

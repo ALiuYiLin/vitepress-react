@@ -2,8 +2,8 @@ import {
   defineAdditionalConfig,
   type DefaultTheme,
   type MarkdownLocaleOptions
-} from '@10coding/vitepress-react'
-import { version } from '@10coding/vitepress-react/package.json' with { type: 'json' }
+} from 'vitepress-react'
+import { version } from 'vitepress-react/package.json' with { type: 'json' }
 
 export const markdown: MarkdownLocaleOptions = {
   container: {

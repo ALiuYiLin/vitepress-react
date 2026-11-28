@@ -1,4 +1,4 @@
-import { Content } from '@10coding/vitepress-react'
+import { Content } from 'vitepress-react'
 
 import { useThemeComponent } from '../composables/use-theme-component'
 import { useLayout } from '../composables/use-layout'

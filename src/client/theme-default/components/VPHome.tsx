@@ -1,4 +1,4 @@
-import { Content, useData } from '@10coding/vitepress-react'
+import { Content, useData } from 'vitepress-react'
 
 import { useThemeComponent } from '../composables/use-theme-component'
 import { VPHomeContent as VPHomeContentDefault } from './VPHomeContent'

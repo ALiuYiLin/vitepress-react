@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useRoute } from '@10coding/vitepress-react'
+import { useRoute } from 'vitepress-react'
 
 import { isActive } from '../../shared'
 import type { VpSidebarItem } from '../theme-utils'

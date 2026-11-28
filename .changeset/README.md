@@ -1,7 +1,7 @@
 # Changesets
 
 This folder holds the [changesets](https://github.com/changesets/changesets) that
-describe upcoming releases of `@10coding/vitepress-react`. Changesets — not the
+describe upcoming releases of `vitepress-react`. Changesets — not the
 git history — owns the `version` field and `CHANGELOG.md`.
 
 ## Everyday commands
@@ -101,7 +101,7 @@ that release removes `pre.json` and the `pre/` folder.
   suite). Run it before releasing when the release commit matters.
 - `pnpm release` only moves the `next` dist-tag: `latest` keeps pointing at the
   last normal release until `pnpm release:stable` runs. To move it by hand:
-  `npm dist-tag add @10coding/vitepress-react@<version> latest`.
+  `npm dist-tag add vitepress-react@<version> latest`.
 - Monorepo: private workspaces (`docs`, `__tests__/*`, `playground/*`) are never
   versioned or published — see `privatePackages` in `config.json`. The published
   package is the repository root, which is why `pnpm-workspace.yaml` lists `.`

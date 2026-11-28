@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Content, useData, useRoute } from '@10coding/vitepress-react'
+import { Content, useData, useRoute } from 'vitepress-react'
 
 import { useThemeComponent } from './composables/use-theme-component'
 import { useNav } from './composables/use-nav'

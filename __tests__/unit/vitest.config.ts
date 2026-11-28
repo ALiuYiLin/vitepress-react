@@ -13,11 +13,11 @@ export default defineConfig({
       { find: 'node', replacement: resolve(dir, '../../src/node') },
       { find: 'shared', replacement: resolve(dir, '../../src/shared') },
       {
-        find: /^@10coding\/vitepress-react$/,
+        find: /^vitepress-react$/,
         replacement: resolve(dir, '../../src/client/index.ts')
       },
       {
-        find: /^@10coding\/vitepress-react\/theme$/,
+        find: /^vitepress-react\/theme$/,
         replacement: resolve(dir, '../../src/client/theme-default/index.ts')
       }
     ]

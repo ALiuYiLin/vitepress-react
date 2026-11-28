@@ -1,4 +1,4 @@
-import { useData, useRoute } from '@10coding/vitepress-react'
+import { useData, useRoute } from 'vitepress-react'
 
 import { isActive } from '../../shared'
 import { flattenSidebarItems, sidebarGroupsFor } from '../theme-utils'

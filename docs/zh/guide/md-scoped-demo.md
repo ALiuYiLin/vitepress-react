@@ -38,7 +38,7 @@ pnpm add -D @10coding/vite-plugin-jsx-scoped
 ```ts
 // .vitepress-react/config.ts
 import jsxScopedVitePlugin from '@10coding/vite-plugin-jsx-scoped'
-import { defineConfig } from '@10coding/vitepress-react'
+import { defineConfig } from 'vitepress-react'
 
 export default defineConfig({
   themeConfig: {

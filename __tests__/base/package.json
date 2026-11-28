@@ -7,6 +7,6 @@
     "watch": "DEBUG=1 vitest"
   },
   "devDependencies": {
-    "@10coding/vitepress-react": "workspace:*"
+    "vitepress-react": "workspace:*"
   }
 }

@@ -173,7 +173,7 @@ export async function createVitePressPlugin(
           exclude: [
             '@docsearch/js',
             '@docsearch/sidepanel-js',
-            '@10coding/vitepress-react'
+            'vitepress-react'
           ]
         },
         server: {

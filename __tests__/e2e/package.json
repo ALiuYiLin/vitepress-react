@@ -11,6 +11,6 @@
   },
   "devDependencies": {
     "@iconify-json/lucide": "^1.2.126",
-    "@10coding/vitepress-react": "workspace:*"
+    "vitepress-react": "workspace:*"
   }
 }

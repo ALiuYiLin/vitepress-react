@@ -1,4 +1,4 @@
-import { useAppearance, useData } from '@10coding/vitepress-react'
+import { useAppearance, useData } from 'vitepress-react'
 
 import { useThemeComponent } from '../composables/use-theme-component'
 import '../styles/components/VPSwitchAppearance.scoped.css'

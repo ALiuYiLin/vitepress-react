@@ -30,7 +30,7 @@ editLink: true
 ---
 
 <script>
-import { useData } from '@10coding/vitepress-react'
+import { useData } from 'vitepress-react'
 
 const { frontmatter } = useData()
 </script>

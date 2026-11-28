@@ -1,6 +1,6 @@
-/// <reference types="@10coding/vitepress-react/client" />
+/// <reference types="vitepress-react/client" />
 
-import Theme from '@10coding/vitepress-react/theme'
+import Theme from 'vitepress-react/theme'
 
 import 'virtual:group-icons.css'
 import './styles.css'

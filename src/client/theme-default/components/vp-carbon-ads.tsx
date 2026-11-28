@@ -1,4 +1,4 @@
-import { useData } from '@10coding/vitepress-react'
+import { useData } from 'vitepress-react'
 
 import '../styles/components/vp-carbon-ads.scoped.css'
 

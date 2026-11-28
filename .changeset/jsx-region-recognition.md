@@ -1,5 +1,5 @@
 ---
-'@10coding/vitepress-react': patch
+'vitepress-react': patch
 ---
 
 JSX 区域识别重建为「声明式区域表 + 交接层」,取代原先的 A/B/C/D 规则集。

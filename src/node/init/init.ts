@@ -175,7 +175,7 @@ export async function scaffold({
 
   // 当前运行的包信息(与 templateDir 同基准):脚手架要把框架自身写进
   // devDependencies,版本取自身版本(^range),避免 init 后还要手动添加。
-  let packageName = '@10coding/vitepress-react'
+  let packageName = 'vitepress-react'
   let packageVersion = ''
   try {
     const metaPath = path.resolve(
@@ -280,7 +280,7 @@ export async function scaffold({
 
   if (injectNpmScripts) {
     // 框架自身一并写入 devDependencies:init 之后只需安装一次依赖,
-    // 不必再手动 `add @10coding/vitepress-react`。
+    // 不必再手动 `add vitepress-react`。
     if (!hasFramework) {
       if (packageVersion) {
         devDeps[packageName] = `^${packageVersion}`

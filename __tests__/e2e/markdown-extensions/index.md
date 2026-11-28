@@ -154,7 +154,7 @@ const line2 = 'This is line 2'
 
 ```js [config.js]
 /**
- * @type {import('@10coding/vitepress-react').UserConfig}
+ * @type {import('vitepress-react').UserConfig}
  */
 const config = {
   // ...
@@ -164,7 +164,7 @@ export default config
 ```
 
 ```ts [config.ts]
-import type { UserConfig } from '@10coding/vitepress-react'
+import type { UserConfig } from 'vitepress-react'
 
 const config: UserConfig = {
   // ...
