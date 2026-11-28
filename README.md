@@ -1,6 +1,6 @@
 # VitePress React 📝💨
 
-[![npm](https://img.shields.io/npm/v/vitepress-react/next)](https://www.npmjs.com/package/vitepress-react/v/next)
+[![npm](https://img.shields.io/npm/v/vitepress-react)](https://www.npmjs.com/package/vitepress-react)
 
 ---
 

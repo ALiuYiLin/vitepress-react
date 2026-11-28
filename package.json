@@ -1,6 +1,6 @@
 {
   "name": "vitepress-react",
-  "version": "2.0.0-alpha.25",
+  "version": "2.0.0",
   "description": "Vite & React powered static site generator",
   "keywords": [
     "vite",
@@ -16,7 +16,8 @@
     "url": "git+https://github.com/ALiuYiLin/vitepress-react.git"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "tag": "latest"
   },
   "license": "MIT",
   "author": "ALiuYiLin",
@@ -93,11 +94,8 @@
     "changeset": "changeset",
     "changeset:status": "changeset status --verbose",
     "changeset:version": "changeset version",
-    "changeset:publish": "changeset publish",
-    "changeset:pre:enter": "changeset pre enter alpha",
-    "changeset:pre:exit": "changeset pre exit",
-    "release": "pnpm changeset:pre:enter && pnpm changeset:version && pnpm build && pnpm changeset:pre:exit && git add package.json CHANGELOG.md THIRD-PARTY-NOTICES.md .changeset && git commit -m \"chore: release\" && pnpm changeset:publish --tag next && git push origin HEAD --tags",
-    "release:stable": "pnpm changeset:version && pnpm build && git add package.json CHANGELOG.md THIRD-PARTY-NOTICES.md .changeset && git commit -m \"chore: release\" && pnpm changeset:publish --tag latest && git push origin HEAD --tags"
+    "changeset:publish": "changeset publish --tag latest",
+    "release": "pnpm changeset:version && pnpm build && git add package.json CHANGELOG.md THIRD-PARTY-NOTICES.md .changeset && git commit -m \"chore: release\" && pnpm changeset:publish && git push origin HEAD --tags"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm lint-staged"

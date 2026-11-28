@@ -1,5 +1,71 @@
 # Changelog
 
+## 2.0.0
+
+### Major Changes
+
+- 包名从 `@10coding/vitepress-react` 改为 `vitepress-react`。仓库自身的 `package.json`、所有自引用 import、别名正则 / tsconfig paths、脚手架模板、changeset 与文档统一为无 scope 的新名字。用户的导入路径相应变为 `vitepress-react`、`vitepress-react/theme`、`vitepress-react/theme-without-fonts`（CLI 命令仍是 `vitepress-react`）。
+
+### Minor Changes
+
+- 默认主题新增三项扩展能力：
+
+  - **自定义导航项组件**：主题用 `enhanceApp({ registerComponent })` 注册组件后，`themeConfig.nav` 里的 `{ component: 'Name', props: { … } }` 会渲染出来，并在渲染时按位置注入 `screenMenu` / `menu` 标志（对齐 Vue 默认主题的 `app.component` 用法）。
+  - **首页具名插槽**：`homeHeroBefore` / `homeHeroAfter`、`homeHeroInfoBefore` / `homeHeroInfo` / `homeHeroInfoAfter`、`homeHeroActionsBeforeActions` / `homeHeroActionsAfter`、`homeHeroImage`、`homeFeaturesBefore` / `homeFeaturesAfter`。
+  - **顶栏 Priority+ 溢出**：导航项、语言、外观、社交在空间不足时按优先级折叠进 ⋯ 菜单（而不是被裁切或叠到搜索按钮上），空间恢复后自动展开。
+
+### Patch Changes
+
+- 正文图片/媒体 URL 改走 Vite 资源管线：public 目录里的资源按 `base` 逐页相对化（相对 base 下是 `./` / `../`），源码目录里的资源被内容 hash 并 emit 到 `assets/`，同时支持 `assetsBase`（CDN）。同一批修正还让相对 base 下的站内链接规范化和浏览器前进/后退恢复正常。
+
+- ad9a37d: Author-written tags in markdown (HTML tags and component tags) are now handed to
+  React as JSX consistently, instead of depending on what markdown-it's HTML
+  grammar happens to tokenize.
+
+  A tag whose attribute value is unquoted and contains spaces — for example
+  `<button onClick={() => setCount(count + 1)}>+1</button>` — was never recognized
+  as inline HTML: the opening tag became plain text, the closing tag was dropped,
+  and the whole line rendered as escaped literal text. Such tags (inline or on
+  their own line, including several sibling elements in a row and elements nested
+  in a list item or a container) now become JSX elements.
+
+  Attributes in these regions are JSX attributes: write `className`,
+  `style={{ … }}` and camelCase events (`onClick`). Author-written block tags
+  (`<div>`, `<table>`, …) take the same path, so they are no longer
+  attribute-converted; HTML produced by the markdown layer itself — `{.class}`
+  attrs, heading anchors, containers, Shiki output, markup injected by plugins —
+  still goes through the HTML→JSX serializer and keeps its conversion.
+
+  Internally the takeover decision now lives in a single place (the new
+  markdown-it rule backed by a brace/quote-aware element scanner), replacing the
+  old heuristics that inspected token shapes in the core phase.
+
+- 0bdccb9: JSX 区域识别重建为「声明式区域表 + 交接层」,取代原先的 A/B/C/D 规则集。
+
+  面向 Markdown 作者的变化:
+
+  - 作者标签在**所有**行内上下文里都按 JSX 交给 React,包括标题。
+    `## 标题 <Badge />` 的锚点 id 保持干净(`标题`,而不是 `标题-badge`),
+    标题里的 `<>{expr}</>` 也和正文一样求值(此前标签会塌成字面 `<>`,
+    原文还会漏进 slug)。
+  - 不再识别 Vue 语法并静默降级。属性一律按 JSX 写,因此 `:prop="x"` /
+    `@click="x"` 现在**在编译期报错**(oxc),而不是"丢弃属性 + 告警";
+    `v-if` / `v-for` 会被当普通属性透传;`{{ msg }}` 被当表达式容器。
+  - 区域出现在链接标签内(`[<>{a}</>](/x)`)不再让构建崩溃。
+
+  内部:
+
+  - 新增 `src/node/markdown/jsx/`:`regions.ts`(规则表)、`scan.ts`(词法)、
+    `scriptTags.ts`(`<script>` 判定唯一定义)、`handoff.ts`(区域 →
+    `env.sfcBlocks` / `env.jsxStore` + 占位输出)、`index.ts`;
+    删除 `jsxTokenRules.ts` 与 `jsxLexer.ts`,不再有任何 core 阶段规则。
+  - token 类型为 `vp_jsx_inline` / `vp_jsx_block` / `vp_script`,文本提取者
+    按类型过滤,因此 slug 与大纲标题天然忽略区域。
+  - 占位符改为**带 nonce 的元素哨兵**
+    (`<span data-vp-jsx="<nonce>:n">` / `<div data-vp-jsx="<nonce>:n">`),
+    取代 `@@VP_HTML_n@@` 文本 marker:作者正文/代码块里写的同名字面量
+    (或手写的 `data-vp-jsx`)不会再被真实区域替换。
+
 ## 2.0.0-alpha.25
 
 ### Patch Changes

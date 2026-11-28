@@ -22,19 +22,19 @@ VitePress 可以单独使用，也可以安装到现有项目中。在这两种�
 ::: code-group
 
 ```sh [npm]
-$ npm add -D vitepress-react@next
+$ npm add -D vitepress-react
 ```
 
 ```sh [pnpm]
-$ pnpm add -D vitepress-react@next
+$ pnpm add -D vitepress-react
 ```
 
 ```sh [yarn]
-$ yarn add -D vitepress-react@next
+$ yarn add -D vitepress-react
 ```
 
 ```sh [bun]
-$ bun add -D vitepress-react@next
+$ bun add -D vitepress-react
 ```
 
 :::

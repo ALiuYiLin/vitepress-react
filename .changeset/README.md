@@ -11,97 +11,64 @@ git history — owns the `version` field and `CHANGELOG.md`.
 - `pnpm changeset:status` — dry check: which packages would be bumped, and to
   which version, without touching any file.
 - `pnpm changeset:version` — consume the pending changesets: bump `version` in
-  `package.json` and prepend a changelog entry. Rarely needed by hand — the
-  release scripts below run it for you.
+  `package.json`, prepend a changelog entry, and **delete the consumed
+  `.changeset/*.md` files**. Rarely needed by hand — the release script below
+  runs it for you.
 - `pnpm changeset:publish` — publish whatever `package.json` currently holds and
-  create the matching git tag. In pre mode it uses the dist-tag from `pre.json`,
-  otherwise `latest`, unless `--tag <name>` is passed.
+  create the matching git tag. The dist-tag is `latest` (`publishConfig.tag`).
 
-## Releasing an alpha: `pnpm release`
+## 发布正式版：`pnpm release`
 
 The one-command release. It runs, in order:
 
 ```sh
-pnpm changeset:pre:enter     # changeset pre enter alpha
-pnpm changeset:version       # 2.0.0-alpha.23 -> 2.0.0-alpha.24 + changelog entry
+pnpm changeset:version       # 2.0.0 -> 2.0.1 (或按 changeset 的 bump 类型) + changelog
 pnpm build                   # publishing does not build: dist/ is shipped as-is
-pnpm changeset:pre:exit      # changeset pre exit (see below)
 git add package.json CHANGELOG.md THIRD-PARTY-NOTICES.md .changeset
 git commit -m "chore: release"
-pnpm changeset:publish --tag next
+pnpm changeset:publish       # uses publishConfig.tag = latest
 git push origin HEAD --tags
 ```
 
-### Why enter and exit pre mode on every release
+版本号是普通的 `x.y.z`，没有预发布后缀（不再使用 changesets 的 pre/alpha
+模式）。`publishConfig.tag` 固定为 `latest`，所以发布时不带 `--tag` 就是正式版。
 
-`changeset version` computes `2.0.0` from `2.0.0-alpha.23`: a `patch` bump on a
-prerelease drops the prerelease identifier. Pre mode is what keeps the `-alpha.N`
-suffix, so versioning has to happen while in pre mode.
+### Changeset 文件什么时候被删除
 
-Publishing, in contrast, refuses a custom dist-tag in pre mode
-(`Releasing under custom tag is not allowed in pre mode!`) and would use the
-`alpha` dist-tag from `pre.json` — while `docs/zh/guide/getting-started.md` tells
-users to install `@next`. Exiting pre mode before publishing satisfies both: the
-version already carries the `-alpha.N` suffix and `changeset publish --tag next`
-is allowed.
+`changeset version` 消费 changeset 时会把对应的 `.changeset/*.md` 一并删除，
+这个删除应该和版本号 / CHANGELOG 出现在**同一个 release 提交**里。所以：
 
-`pre enter` fails when the repo is already in pre mode and `pre exit` fails when
-it is not, so the repository is left in the *exit* state between releases, where
-the next `pnpm release` can enter pre mode again. That is also why `pre.json` is
-committed. Each released changeset is kept in `.changeset/pre/` so it can be
-reused for the changelog of the normal release.
-
-Because every published version so far is a `2.0.0-alpha.*` one, `changeset
-publish` also prints `will be published to latest rather than alpha as it will be
-its first published version`. That preview line describes the *default* tag only;
-`--tag next` wins, and npm ends up with `next` → `2.0.0-alpha.N`.
+- release 之后 `.changeset/` 只剩 `README.md` 和 `config.json` 才是正常的；
+- 如果 `.changeset/` 里还留着已经发布的 changeset，说明 `changeset version`
+  没有跑（或跑了但没提交 / 提交没进当前分支）；
+- 只跑 `changeset publish` 或 `npm publish` 不会删除任何 changeset 文件。
 
 ### Recovering from a failure halfway
-
-Every step can be run again by hand:
 
 ```sh
 # publishing failed after the release commit was created — the commit already
 # carries the new version and changelog entry
-pnpm changeset:publish --tag next
+pnpm changeset:publish
 git push origin HEAD --tags
 
-# the chain stopped before `pre exit` (publish would then refuse --tag)
-pnpm changeset:pre:exit
-
 # abandon the half-finished release instead
-git reset --hard HEAD~1     # drop the release commit
-git clean -fd .changeset    # drop pre.json and the consumed changesets
+git reset --hard HEAD~1
 ```
-
-Do not run a bare `pnpm changeset:version` outside this chain: in the exit state
-it finalizes the release as a normal version (`2.0.0`) and deletes `pre.json`.
-
-## Releasing a stable version: `pnpm release:stable`
-
-Once the alpha line is done, `pnpm release:stable` versions and publishes the
-normal release under the `latest` dist-tag. Because consumed alpha changesets were
-kept in `.changeset/pre/`, the `2.0.0` changelog covers the whole prerelease line;
-that release removes `pre.json` and the `pre/` folder.
 
 ## Notes
 
 - Keep `# Changelog` as the first line of `CHANGELOG.md`. Changesets prepends a
   new entry only when the file does not start with a version heading
-  (`/^#{1,6}\s+\d+\.\d+/`, which a `## [2.0.0-alpha.19](…)` link heading does not
-  match); otherwise it inserts the entry right after the first line, i.e. inside
-  the oldest entry.
+  (`/^#{1,6}\s+\d+\.\d+/`); otherwise it inserts the entry right after the first
+  line, i.e. inside the oldest entry.
 - `pnpm changelog` (conventional-changelog) is the older, git-history-based
   generator and writes the same `CHANGELOG.md`. Do not run it on top of a
   changesets-managed changelog.
 - `commit: false` in `config.json` is intentional: changesets only rewrites files
-  and the release scripts create the commit explicitly, so only the release files
+  and the release script creates the commit explicitly, so only the release files
   can be staged by accident.
 - The release chain does not run `pnpm check` (format + build + the full test
   suite). Run it before releasing when the release commit matters.
-- `pnpm release` only moves the `next` dist-tag: `latest` keeps pointing at the
-  last normal release until `pnpm release:stable` runs. To move it by hand:
-  `npm dist-tag add vitepress-react@<version> latest`.
 - Monorepo: private workspaces (`docs`, `__tests__/*`, `playground/*`) are never
   versioned or published — see `privatePackages` in `config.json`. The published
   package is the repository root, which is why `pnpm-workspace.yaml` lists `.`
