@@ -1,0 +1,94 @@
+# 自动发布（changesets）
+#
+# push 到 main 后：
+#   - 有 pending changeset → 创建 / 更新 "Version Packages" PR
+#     （版本号 + CHANGELOG + 删除被消费的 .changeset/*.md）
+#   - Version Packages PR 合并后 → 再次触发本 workflow → 构建 + 测试 +
+#     `changeset publish`（默认 latest）+ 打 git tag / 建 GitHub Release
+#   - 没有 changeset 且当前版本已发布 → 什么都不做
+#
+# 认证默认走 npm token：在仓库 Settings → Secrets and variables → Actions
+# 添加 `NPM_TOKEN`（npm automation token，对该包有 publish 权限）。
+# 想改用 npm Trusted Publishing（OIDC，无需 token）时见文末注释。
+#
+# 文档站部署是独立工作流（deploy-docs.yml），与本流程互不影响。
+name: Release
+
+on:
+  push:
+    branches: [main]
+  # 手动触发用于补发 / 重跑：Actions → Release → Run workflow
+  workflow_dispatch:
+
+# 同一分支串行执行，避免两次发布同时改版本号 / 发同一个版本
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write # 推 tag、建 GitHub Release、提交 Version Packages PR 分支
+  pull-requests: write # 创建 / 更新 Version Packages PR
+
+jobs:
+  release:
+    name: Version & publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # changesets 需要完整历史来生成 changelog / 比较版本
+          fetch-depth: 0
+
+      # 版本来自 package.json 的 packageManager（pnpm@11.24.0）
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          # 写 .npmrc 的 registry，NODE_AUTH_TOKEN 在发布步骤注入
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        env:
+          # 发布流程不跑浏览器测试，跳过 Chromium 下载
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+
+      # 发布的是 dist/ 产物，构建必须发生在 changesets/action 之前
+      - name: Build
+        run: pnpm build
+
+      # 不跑 e2e（需要浏览器与站点构建）；类型 + 单元测试作为发布门禁
+      - name: Test (types + unit)
+        run: pnpm test:types && pnpm test:unit
+
+      - name: Create release PR or publish
+        id: changesets
+        uses: changesets/action@v1
+        with:
+          version: pnpm changeset:version
+          publish: pnpm changeset:publish
+          commit: 'chore: release'
+          title: 'chore: version packages'
+          createGithubReleases: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+# ── 可选：改用 npm Trusted Publishing（OIDC，无 NPM_TOKEN） ─────────────────
+# 1) 在 npmjs.com 的包设置里添加 Trusted Publisher：
+#    Publisher: GitHub Actions
+#    Organization/User: ALiuYiLin
+#    Repository: vitepress-react
+#    Workflow filename: release.yml
+# 2) 本文件改动：
+#    - 顶部 permissions 增加 `id-token: write`
+#    - setup-node 去掉 `registry-url`
+#    - changesets/action 的 env 去掉 `NODE_AUTH_TOKEN`（保留 GITHUB_TOKEN）
+#    - 首次发布前包还不存在，仍需要先用 token 发一次；之后才能配置 Trusted
+#      Publisher 并切换到 OIDC。

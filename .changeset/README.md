@@ -17,7 +17,22 @@ git history — owns the `version` field and `CHANGELOG.md`.
 - `pnpm changeset:publish` — publish whatever `package.json` currently holds and
   create the matching git tag. The dist-tag is `latest` (`publishConfig.tag`).
 
-## 发布正式版：`pnpm release`
+## 自动发布（推荐）：Release workflow
+
+日常发版不需要在本地操作：
+
+1. 带 changeset 的改动合并到 `main` → [Release](../.github/workflows/release.yml)
+   创建 / 更新 **Version Packages PR**（版本号 + CHANGELOG + 删除被消费的
+   changeset 文件）；
+2. 合并该 PR → workflow 再次运行，依次 `pnpm build`、`pnpm test:types`、
+   `pnpm test:unit`，然后 `changeset publish` 发到 npm（`latest`）并打 git tag /
+   建 GitHub Release。
+
+认证：仓库 secret `NPM_TOKEN`（npm automation token，对该包有 publish 权限）。
+想改用 npm Trusted Publishing（OIDC）见 workflow 文件末尾的注释——首次发布时
+包还不存在，仍需先用一个 token 发出去，之后才能配置 Trusted Publisher。
+
+## 本地手动发布（应急）：`pnpm release`
 
 The one-command release. It runs, in order:
 
@@ -39,6 +54,8 @@ git push origin HEAD --tags
 这个删除应该和版本号 / CHANGELOG 出现在**同一个 release 提交**里。所以：
 
 - release 之后 `.changeset/` 只剩 `README.md` 和 `config.json` 才是正常的；
+- 走 CI 时，删除发生在 **Version Packages PR** 里；该 PR 合并前，`main` 上仍会
+  保留 changeset 文件（这是正常的，不是漏删）；
 - 如果 `.changeset/` 里还留着已经发布的 changeset，说明 `changeset version`
   没有跑（或跑了但没提交 / 提交没进当前分支）；
 - 只跑 `changeset publish` 或 `npm publish` 不会删除任何 changeset 文件。
