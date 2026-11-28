@@ -1,4 +1,10 @@
 {
   "extends": "../tsconfig.json",
+  "compilerOptions": {
+    // fixture 主题是 React 组件(.tsx),需要显式开启 JSX 编译
+    "jsx": "react-jsx",
+    // vite/client 提供 *.css 等副作用导入的模块声明
+    "types": ["node", "vitest/globals", "vite/client"]
+  },
   "include": ["**/*", ".vitepress-react/**/*"]
 }

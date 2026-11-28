@@ -8,9 +8,14 @@ describe('local search', () => {
     async () => {
       const indexRoute = /@localSearchIndexroot/
       let delayedIndex = false
+      let markRequestSeen = () => {}
+      const requestSeen = new Promise<void>((resolve) => {
+        markRequestSeen = resolve
+      })
 
       await page.route(indexRoute, async (route) => {
         delayedIndex = true
+        markRequestSeen()
         await new Promise((resolve) => setTimeout(resolve, 800))
         await route.continue()
       })
@@ -21,6 +26,9 @@ describe('local search', () => {
         const loading = page.locator('.search-loading')
         const results = page.locator('.results')
 
+        // 等到索引请求真正发起:spinner 的 active 状态在请求前就已生效,
+        // 直接断言会与动态 import 的启动时机竞争。
+        await requestSeen
         await page.waitForFunction(() =>
           document
             .querySelector('.search-loading')

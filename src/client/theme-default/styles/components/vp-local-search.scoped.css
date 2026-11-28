@@ -301,3 +301,27 @@
   display: block;
   font-size: 0.875rem;
 }
+
+/* Vue 兼容:移动端搜索栏的返回按钮容器(.search-actions.before)。
+   宽屏隐藏;768px 以下显示(与 Vue VPLocalSearchBox 一致)。 */
+.actions.search-actions.before {
+  display: none;
+}
+
+@media not all and (min-width: 48rem) {
+  .actions.search-actions.before {
+    display: flex;
+    align-items: center;
+  }
+}
+
+.actions .backButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--vp-c-text-2);
+  cursor: pointer;
+}

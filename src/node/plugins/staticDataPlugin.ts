@@ -95,6 +95,13 @@ export const staticDataPlugin: Plugin = {
       }
     }
 
+    // 数据文件变了:页面模块在导入时就已捕获 data(React 侧没有 Vue 的响应式
+    // 重渲染),仅热替换 loader 模块不会让已挂载页面重新求值 —— 直接整页刷新,
+    // 与"数据是构建期静态产物"的语义一致。
+    if (modules.length && server) {
+      server.ws.send({ type: 'full-reload', path: '*' })
+    }
+
     return modules.length ? [...existingMods, ...modules] : undefined
   }
 }

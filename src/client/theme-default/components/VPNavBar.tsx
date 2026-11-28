@@ -1,10 +1,14 @@
 import { type ReactNode } from 'react'
+import { useData } from 'vitepress-react'
 
 import { useWindowScrollY } from './use-window-scroll-y'
 
+import {
+  NavOverflowContext,
+  useNavOverflowController
+} from '../composables/use-nav-overflow'
 import { useThemeComponent } from '../composables/use-theme-component'
 import { useLayout } from '../composables/use-layout'
-import { useNavOverflow } from '../composables/use-nav-overflow'
 import { useLayoutSlot } from '../layout-slots'
 import { VPNavAppearance as VPNavAppearanceDefault } from './VPNavAppearance'
 import { VPNavBarExtra as VPNavBarExtraDefault } from './VPNavBarExtra'
@@ -39,7 +43,10 @@ export function VPNavBar({
 }) {
   const { isHome, hasSidebar, hasLocalNav } = useLayout()
   const isTop = useWindowScrollY() <= 0
-  const overflow = useNavOverflow()
+  const { theme } = useData()
+  const overflow = useNavOverflowController(
+    JSON.stringify((theme as { nav?: unknown }).nav ?? null)
+  )
 
   // 内部子组件:可被 Theme.components 覆盖(默认兜底)
   const VPNavBarTitle = useThemeComponent('VPNavBarTitle', VPNavBarTitleDefault)
@@ -88,24 +95,26 @@ export function VPNavBar({
           </div>
 
           <div className="content">
-            <div
-              className="content-body"
-              ref={(el) => overflow.setContainerEl(el as HTMLElement | null)}
-            >
-              {slotContentBefore}
-              <VPNavBarSearch className="search" />
-              <VPNavMenu className="menu" />
-              <VPNavTranslations className="translations" />
-              <VPNavAppearance className="appearance" />
-              <VPNavSocialLinks className="social-links" />
-              <VPNavBarExtra className="extra" />
-              {slotContentAfter}
-              <VPNavBarHamburger
-                className="hamburger"
-                active={isScreenOpen}
-                onClick={onToggleScreen}
-              />
-            </div>
+            <NavOverflowContext.Provider value={overflow}>
+              <div
+                className="content-body"
+                ref={(el) => overflow.setContainerEl(el)}
+              >
+                {slotContentBefore}
+                <VPNavBarSearch className="search" />
+                <VPNavMenu className="menu" />
+                <VPNavTranslations className="translations" />
+                <VPNavAppearance className="appearance" />
+                <VPNavSocialLinks className="social-links" />
+                <VPNavBarExtra className="extra" />
+                {slotContentAfter}
+                <VPNavBarHamburger
+                  className="hamburger"
+                  active={isScreenOpen}
+                  onClick={onToggleScreen}
+                />
+              </div>
+            </NavOverflowContext.Provider>
           </div>
         </div>
       </div>

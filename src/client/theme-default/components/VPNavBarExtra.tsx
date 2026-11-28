@@ -5,6 +5,7 @@ import { useLangs } from '../composables/use-langs'
 import { useAppearanceSwitch } from '../composables/use-nav'
 import { useNavOverflow } from '../composables/use-nav-overflow'
 import { VPFlyout as VPFlyoutDefault } from './VPFlyout'
+import { VPNavComponentItem } from './VPNavComponentItem'
 import { VPMenuGroup as VPMenuGroupDefault } from './VPMenuGroup'
 import { VPMenuLink as VPMenuLinkDefault } from './VPMenuLink'
 import { VPNavAppearance as VPNavAppearanceDefault } from './VPNavAppearance'
@@ -67,9 +68,10 @@ export function VPNavBarExtra({ className }: { className?: string }) {
     >
       {overflowItems.length ? (
         <ul className="group overflow-items">
-          {overflowItems.map((item) => {
+          {overflowItems.map((item, i) => {
             if (item.link) return <VPMenuLink key={item.text} item={item} />
-            if (item.component) return null
+            if (item.component)
+              return <VPNavComponentItem key={i} item={item} menu />
             return (
               <VPMenuGroup
                 key={item.text}

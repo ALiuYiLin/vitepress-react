@@ -89,7 +89,7 @@ export function VPNavBarSearch({ className }: { className?: string }) {
     <div className={cx('VPNavBarSearch', className)}>
       <button
         ref={triggerRef}
-        className="button"
+        className="button VPNavBarSearchButton"
         type="button"
         aria-label={text.buttonAriaLabel}
         aria-keyshortcuts="'/' control+k meta+k"

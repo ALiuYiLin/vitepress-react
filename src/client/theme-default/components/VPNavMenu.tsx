@@ -2,6 +2,7 @@ import { useData } from 'vitepress-react'
 
 import { useThemeComponent } from '../composables/use-theme-component'
 import { useNavOverflow } from '../composables/use-nav-overflow'
+import { VPNavComponentItem } from './VPNavComponentItem'
 import {
   VPNavMenuGroup as VPNavMenuGroupDefault,
   type VpNavMenuGroupItem
@@ -26,7 +27,8 @@ export function VPNavMenu({
   const { theme } = useData()
   const t = theme as { nav?: VpNavMenuGroupItem[]; navMenuLabel?: string }
   const nav = t.nav
-  const overflow = screen ? null : useNavOverflow()
+  const overflowApi = useNavOverflow()
+  const overflow = screen ? null : overflowApi
   const visibleCount = overflow ? overflow.state.visibleItemCount : Infinity
 
   const VPNavMenuLink = useThemeComponent('VPNavMenuLink', VPNavMenuLinkDefault)
@@ -40,6 +42,9 @@ export function VPNavMenu({
   return (
     <nav
       aria-label={t.navMenuLabel || 'Main Navigation'}
+      ref={(el) => {
+        if (!screen) overflow?.setMenuEl(el)
+      }}
       className={cx(
         'VPNavMenu',
         screen ? 'VPNavScreenMenu' : 'VPNavBarMenu',
@@ -50,11 +55,16 @@ export function VPNavMenu({
         {nav.map((item, index) => (
           <li
             key={JSON.stringify(item)}
+            ref={(el) => {
+              if (!screen) overflow?.setItemEl(index, el)
+            }}
             className={cx(!screen && index >= visibleCount && 'collapsed')}
           >
             {item.link ? (
               <VPNavMenuLink item={item} screen={screen} />
-            ) : item.component ? null : (
+            ) : item.component ? (
+              <VPNavComponentItem item={item} screen={screen} />
+            ) : (
               <VPNavMenuGroup item={item} screen={screen} />
             )}
           </li>

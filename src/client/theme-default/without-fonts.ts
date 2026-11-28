@@ -22,6 +22,22 @@ import { NotFound } from './NotFound'
 
 // 文档/markdown 可直接 import 的默认主题组件(与 Vue 默认主题导出一致)
 export { VPBadge } from './components/VPBadge'
+export { VPButton } from './components/VPButton'
+export { VPFeatures } from './components/VPFeatures'
+export { VPHomeContent } from './components/VPHomeContent'
+export { VPHomeFeatures } from './components/VPHomeFeatures'
+export { VPHomeHero } from './components/VPHomeHero'
+export { VPIcon } from './components/VPIcon'
+export { VPImage } from './components/VPImage'
+export { VPLink } from './components/VPLink'
+export { VPNavBarSearch } from './components/vp-nav-bar-search'
+export { VPSocialLink } from './components/VPSocialLink'
+export { VPSocialLinks } from './components/vp-social-links'
+export {
+  VPHomeSponsors,
+  VPSponsors,
+  VPSponsorsGrid
+} from './components/vp-sponsors'
 export { VPTeamMembers, VPTeamMembersItem } from './components/vp-team'
 export { VPTeamPage } from './components/VPTeamPage'
 export { VPTeamPageTitle } from './components/VPTeamPageTitle'

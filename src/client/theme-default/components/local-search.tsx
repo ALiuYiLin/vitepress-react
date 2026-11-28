@@ -9,6 +9,7 @@
  */
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -22,6 +23,10 @@ import '../styles/components/vp-local-search.scoped.css'
 
 const cx = (...c: (string | false | undefined | null)[]) =>
   c.filter(Boolean).join(' ')
+
+/** SSR 阶段没有 DOM:退回 useEffect,避免 useLayoutEffect 的服务端警告 */
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
 // ---------------------------------------------------------------------------
 // 翻译(与 types/local-search.d.ts 对齐;缺省按 lang 提供 zh/en 兜底)
@@ -261,6 +266,30 @@ export function LocalSearchDialog({
         ) as Hit[])
       : []
 
+  // 打开时在布局阶段恢复持久化查询并全选:值先落到 DOM,再选中,
+  // 首帧后第一次按键直接替换而不是追加。
+  const selectOnOpenRef = useRef(false)
+  useIsomorphicLayoutEffect(() => {
+    if (!open) return
+    if (!initializedStorageRef.current && !disableQueryPersistence) {
+      initializedStorageRef.current = true
+      try {
+        const stored = sessionStorage.getItem(FILTER_STORAGE_KEY)
+        if (stored) setQuery(stored)
+      } catch {
+        /* ignore */
+      }
+    }
+    selectOnOpenRef.current = true
+  }, [open, disableQueryPersistence])
+
+  useIsomorphicLayoutEffect(() => {
+    if (!open || !selectOnOpenRef.current) return
+    selectOnOpenRef.current = false
+    inputRef.current?.focus()
+    inputRef.current?.select()
+  }, [open, query])
+
   // 打开时加载当前 locale 索引(懒加载,进程内仅一次);恢复 sessionStorage
   useEffect(() => {
     if (!open) return
@@ -283,22 +312,8 @@ export function LocalSearchDialog({
       }
     })()
 
-    if (!initializedStorageRef.current && !disableQueryPersistence) {
-      initializedStorageRef.current = true
-      try {
-        const stored = sessionStorage.getItem(FILTER_STORAGE_KEY)
-        if (stored) setQuery(stored)
-      } catch {
-        /* ignore */
-      }
-    }
-    const raf = requestAnimationFrame(() => {
-      inputRef.current?.focus()
-      inputRef.current?.select()
-    })
     return () => {
       alive = false
-      cancelAnimationFrame(raf)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, localeKey])
@@ -338,6 +353,31 @@ export function LocalSearchDialog({
     )
     el?.scrollIntoView({ block: 'nearest' })
   }, [active])
+
+  // macOS 快捷键:Ctrl+N / Ctrl+P 上下移动(对齐 Vue 版;html.mac 由外观层设置)
+  useEffect(() => {
+    if (!open) return
+    const onMacCtrl = (e: globalThis.KeyboardEvent) => {
+      if (!e.ctrlKey || !document.documentElement.classList.contains('mac')) {
+        return
+      }
+      const key = e.key.toLowerCase()
+      if (key !== 'n' && key !== 'p') return
+      e.preventDefault()
+      if (!hits.length) return
+      setActive((v) =>
+        key === 'n'
+          ? v + 1 >= hits.length
+            ? 0
+            : v + 1
+          : v <= 0
+            ? hits.length - 1
+            : v - 1
+      )
+    }
+    window.addEventListener('keydown', onMacCtrl)
+    return () => window.removeEventListener('keydown', onMacCtrl)
+  }, [open, hits.length])
 
   if (!open) return null
 
@@ -405,13 +445,28 @@ export function LocalSearchDialog({
             aria-hidden="true"
             className={cx('vpi-search', 'searchIcon', 'local-search-icon')}
           />
+          <div className={cx('actions', 'search-actions', 'before')}>
+            <button
+              className={'backButton'}
+              type="button"
+              aria-label={translations.modal.backButtonTitle ?? 'Back'}
+              onClick={onClose}
+            >
+              <span className="vpi-arrow-left local-search-icon" />
+            </button>
+          </div>
           <input
             ref={inputRef}
             className={'input'}
+            id="localsearch-input"
             type="search"
             role="combobox"
             aria-expanded={hits.length > 0}
             aria-autocomplete="both"
+            aria-controls={hits.length ? 'localsearch-list' : undefined}
+            aria-activedescendant={
+              active >= 0 ? `localsearch-item-${active}` : undefined
+            }
             aria-label={
               translations.button.buttonAriaLabel ??
               translations.button.buttonText ??
@@ -429,8 +484,15 @@ export function LocalSearchDialog({
           />
           <div className={'actions'}>
             <span
-              className={cx('spinner', !loaded && !loadError && 'active')}
+              className={cx(
+                'spinner',
+                'search-loading',
+                !loaded && !loadError && 'active'
+              )}
               role={!loaded && !loadError ? 'status' : undefined}
+              aria-label={
+                !loaded && !loadError ? 'Loading search results' : undefined
+              }
               aria-live="polite"
             />
             <button
@@ -449,15 +511,28 @@ export function LocalSearchDialog({
           </div>
         </form>
 
-        {loaded && !loadError && (
-          <ul ref={resultsRef} className={'results'} role="listbox">
-            {hits.map((hit, i) => {
+        <ul
+          ref={resultsRef}
+          className={'results'}
+          id={hits.length ? 'localsearch-list' : undefined}
+          role={hits.length ? 'listbox' : undefined}
+          aria-busy={!loaded ? 'true' : 'false'}
+        >
+          {loaded &&
+            !loadError &&
+            hits.map((hit, i) => {
               const selected = i === active
               const ancestors = (hit.titles ?? []).filter(Boolean)
               const mainTitle = (hit.title ?? '').trim()
               const ariaLabel = [...ancestors, mainTitle].join(' > ')
               return (
-                <li key={hit.id} className={'resultItem'} role="option">
+                <li
+                  key={hit.id}
+                  id={`localsearch-item-${i}`}
+                  className={'resultItem'}
+                  role="option"
+                  aria-selected={selected}
+                >
                   <a
                     className={cx('result', selected && 'selected')}
                     data-selected={selected || undefined}
@@ -512,18 +587,15 @@ export function LocalSearchDialog({
                 </li>
               )
             })}
-            {searched && hits.length === 0 && (
-              <li className={'noResults'}>
-                {noResultsText} <strong>“{query.trim()}”</strong>
-              </li>
-            )}
-          </ul>
-        )}
-        {loadError && (
-          <ul className={'results'}>
-            <li className={'noResults'}>{noResultsText}</li>
-          </ul>
-        )}
+          {loaded && !loadError && searched && hits.length === 0 && (
+            <li className={'noResults no-results'}>
+              {noResultsText} <strong>“{query.trim()}”</strong>
+            </li>
+          )}
+          {loadError && (
+            <li className={'noResults no-results'}>{noResultsText}</li>
+          )}
+        </ul>
 
         <div className={'shortcuts'}>
           <span>

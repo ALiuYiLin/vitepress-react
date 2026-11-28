@@ -479,7 +479,7 @@ export default {
 
 ### appearance
 
-- 类型：`boolean | 'dark' | 'force-dark' | import('@vueuse/core').UseDarkOptions`
+- 类型：`boolean | 'dark' | 'force-dark' | 'force-auto' | { storageKey?: string; disableTransition?: boolean; initialValue?: 'dark' }`
 - 默认值： `true`
 
 是否启用深色模式 (通过将 `.dark` 类添加到 `<html>` 元素)。
@@ -487,6 +487,8 @@ export default {
 - 如果该选项设置为 `true`，则默认主题将由用户的首选配色方案决定。
 - 如果该选项设置为 `dark`，则默认情况下主题将是深色的，除非用户手动切换它。
 - 如果该选项设置为 `false`，用户将无法切换主题。
+- `'force-dark'` / `'force-auto'` 会强制指定模式且不提供切换入口。
+- 对象形态用于配置外观存储：`storageKey`（本地存储 key）、`disableTransition`（关闭切换过渡）与 `initialValue`（只能是 `'dark' | undefined`）。
 
 此选项注入一个内联脚本，使用 `vitepress-theme-appearance` key 从本地存储恢复用户设置。这确保在呈现页面之前应用 `.dark` 类以避免闪烁。
 

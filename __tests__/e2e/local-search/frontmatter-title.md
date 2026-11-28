@@ -2,6 +2,12 @@
 title: Frontmatter Title Resolved
 ---
 
-# {{ $frontmatter.title }}
+<script setup>
+import { useData } from 'vitepress-react'
 
-This page uses a frontmatter title expression.
+const { frontmatter } = useData()
+</script>
+
+# Frontmatter Title Resolved
+
+This page uses a frontmatter title expression: <>{frontmatter.title}</>.

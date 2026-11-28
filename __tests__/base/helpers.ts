@@ -23,7 +23,16 @@ export function realErrors(errors: string[]): string[] {
 
 export async function waitForHydration(page: Page): Promise<void> {
   await page.waitForSelector('#app .Layout')
-  await page.waitForFunction(
-    () => (document.querySelector('#app') as any)?.__vue_app__ !== undefined
-  )
+  // React 18/19 在容器上挂 `__reactContainer$…`(hydrateRoot/createRoot 都会);
+  // 旧 Vue 版等的是 `__vue_app__`,迁移到 React 后改为这个标记。
+  await page.waitForFunction(() => {
+    const app = document.getElementById('app') as
+      (HTMLElement & Record<string, unknown>) | null
+    if (!app) return false
+    return (
+      Object.keys(app).some((k) => k.startsWith('__reactContainer$')) ||
+      '__reactContainer$' in app ||
+      '_reactRootContainer' in app
+    )
+  })
 }

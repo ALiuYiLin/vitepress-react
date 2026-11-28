@@ -1,0 +1,7 @@
+.VPNavVersion button .text {
+  color: var(--vp-c-text-1) !important;
+}
+
+.VPNavVersion:hover button .text {
+  color: var(--vp-c-text-2) !important;
+}

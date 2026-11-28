@@ -2,6 +2,7 @@ import * as React from 'react'
 
 import { useThemeComponent } from '../composables/use-theme-component'
 import '../styles/components/VPMenu.scoped.css'
+import { VPNavComponentItem } from './VPNavComponentItem'
 import { VPMenuGroup as VPMenuGroupDefault } from './VPMenuGroup'
 import { VPMenuLink as VPMenuLinkDefault } from './VPMenuLink'
 
@@ -23,7 +24,8 @@ export function VPMenu({ items, children }: VPMenuProps) {
         <ul className="items">
           {items.map((item, i) => {
             if ('link' in item) return <VPMenuLink key={i} item={item} />
-            if ('component' in item) return null
+            if ('component' in item)
+              return <VPNavComponentItem key={i} item={item} menu />
             return (
               <VPMenuGroup key={i} text={item.text} items={item.items ?? []} />
             )

@@ -5,6 +5,7 @@ import { isActive } from '../../shared'
 import { useThemeComponent } from '../composables/use-theme-component'
 import type { VpNavItem } from '../theme-utils'
 import { VPFlyout as VPFlyoutDefault } from './VPFlyout'
+import { VPNavComponentItem } from './VPNavComponentItem'
 import { VPMenuGroup as VPMenuGroupDefault } from './VPMenuGroup'
 import { VPMenuLink as VPMenuLinkDefault } from './VPMenuLink'
 const cx = (...c: (string | false | undefined | null)[]) =>
@@ -126,14 +127,21 @@ export function VPNavMenuGroup({
         className="items"
       >
         {((item.items as VpNavMenuGroupItem[] | undefined) ?? []).map(
-          (child) => {
-            if (child.link) return <VPMenuLink key={child.text} item={child} />
-            if (child.component) return null
+          (child, i) => {
+            if (child.link)
+              return <VPMenuLink key={child.text} item={child} screen />
+            if (child.component)
+              return (
+                <li key={i}>
+                  <VPNavComponentItem item={child} screen />
+                </li>
+              )
             return (
               <VPMenuGroup
                 key={child.text}
                 text={child.text}
                 items={child.items ?? []}
+                screen
               />
             )
           }

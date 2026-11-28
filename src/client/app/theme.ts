@@ -14,10 +14,18 @@ export interface EnhanceAppContext {
    */
   siteData: SiteData
   /**
-   * Register extra components usable by markdown-generated pages
-   * (future-proof; unused in the M0 skeleton).
+   * 按名注册组件,供站点配置里的组件名字符串解析(对齐 Vue 的
+   * `app.component()`)。目前消费方是主题配置里的自定义导航项:
+   *
+   *   themeConfig: { nav: [{ component: 'NavVersion', props: { … } }] }
+   *   enhanceApp({ registerComponent }) {
+   *     registerComponent('NavVersion', NavVersion)
+   *   }
+   *
+   * markdown 页面里的组件仍走页面级 import(见文档“全站可用的组件”),
+   * 不参与本注册表。
    */
-  registerComponent?: (name: string, component: ComponentType) => void
+  registerComponent: (name: string, component: ComponentType<any>) => void
 }
 
 export interface Theme {

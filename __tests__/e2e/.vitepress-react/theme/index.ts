@@ -1,9 +1,17 @@
-import type { Theme } from 'vitepress-react'
+import { defineTheme } from 'vitepress-react'
 import DefaultTheme from 'vitepress-react/theme'
 
-import CustomLayout from './components/CustomLayout.vue'
+import { ApiPreference } from './components/ApiPreference'
+import { CustomLayout } from './components/CustomLayout'
+import { NavVersion } from './components/NavVersion'
 
-export default {
+export default defineTheme({
   extends: DefaultTheme,
-  Layout: CustomLayout
-} satisfies Theme
+  Layout: CustomLayout,
+
+  // 配置里的 `component: '…'` 字符串按名解析(对应 Vue 的 app.component)
+  enhanceApp({ registerComponent }) {
+    registerComponent('ApiPreference', ApiPreference)
+    registerComponent('NavVersion', NavVersion)
+  }
+})

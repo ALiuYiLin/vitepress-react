@@ -133,6 +133,13 @@ export function createRouter(
           decodeURIComponent(nextUrl.hash.slice(1))
         )
         el?.scrollIntoView()
+        // 同页 hash 也要写回 route:侧栏 aria-current、大纲高亮都读 route.hash
+        store.updateRoute({
+          ...store.state.route,
+          hash: nextUrl.hash,
+          query: nextUrl.search
+        })
+        window.dispatchEvent(new HashChangeEvent('hashchange'))
       }
       return false
     }
@@ -179,6 +186,13 @@ export function createRouter(
     window.addEventListener('popstate', () => {
       const { pathname, search, hash } = window.location
       void router.go(pathname + search + hash, { replace: true })
+    })
+
+    // 地址栏手改 hash / 浏览器前进后退到另一个 fragment:只同步 hash+query,
+    // 不重载页面(对齐 Vue 版 syncRouteQueryAndHash)
+    window.addEventListener('hashchange', () => {
+      const { search, hash } = window.location
+      store.updateRoute({ ...store.state.route, hash, query: search })
     })
   }
 

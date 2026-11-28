@@ -88,11 +88,46 @@ export default {
 
 ## 全站可用的组件 {#registering-global-components}
 
-本项目 是 React，**没有 Vue 的 `app.component` 全局注册机制**（`EnhanceAppContext` 里的 `registerComponent` 为未来预留，当前不会渲染到 md 页面）。可用方案：
+本项目 是 React，没有 Vue 的 `app.component` 全局注册机制。可用的注册/注入方式：
 
-1. **页面级导入**（推荐）：在用到该组件的每个 md 页面的 `<script>` 顶层 `import`，正文用大写标签（见[在 Markdown 中使用 React](./using-react#using-components)）。默认主题导出的组件（`VPBadge`、`VPTeamMembers`、`VPTeamPage` 等）也按此导入，或在 markdown 里直接用 `vitepress-react/theme` 自动导入的标签名。
-2. **Layout 插槽**：若组件需要出现在“每个页面”的固定位置（例如全站横幅、大纲上方卡片），用下一节的 Layout 具名插槽。
-3. **内部组件覆盖**：想替换默认主题某个内部组件（如 `VPNavBar`）本身，用[内部组件覆盖](#overriding-internal-components)的 `Theme.components` 注册表。
+1. **导航项组件**（配置里只能写字符串）：用主题的 `enhanceApp({ registerComponent })` 按名注册，`themeConfig.nav` 里写 `{ component: 'Name', props: { … } }` 即可渲染。渲染时框架会按位置额外注入 `screenMenu` / `menu` 两个布局标志（与 Vue 版一致），组件可据此切换形态。
+2. **页面级导入**（推荐给 md 页面）：在用到该组件的每个 md 页面的 `<script>` 顶层 `import`，正文用大写标签（见[在 Markdown 中使用 React](./using-react#using-components)）。默认主题导出的组件（`VPBadge`、`VPTeamMembers`、`VPTeamPage` 等）也按此导入，或在 markdown 里直接用 `vitepress-react/theme` 自动导入的标签名。注册表**不参与** md 页面的组件解析。
+3. **Layout 插槽**：若组件需要出现在“每个页面”的固定位置（例如全站横幅、大纲上方卡片），用下一节的 Layout 具名插槽。
+4. **内部组件覆盖**：想替换默认主题某个内部组件（如 `VPNavBar`）本身，用[内部组件覆盖](#overriding-internal-components)的 `Theme.components` 注册表。
+
+```ts [.vitepress-react/theme/index.ts]
+import { defineTheme } from 'vitepress-react'
+import Theme from 'vitepress-react/theme'
+import { ApiPreference } from './components/ApiPreference'
+
+export default defineTheme({
+  extends: Theme,
+  enhanceApp({ registerComponent }) {
+    registerComponent('ApiPreference', ApiPreference)
+  }
+})
+```
+
+```ts [.vitepress-react/config.ts]
+import { defineConfig } from 'vitepress-react'
+
+export default defineConfig({
+  themeConfig: {
+    nav: [
+      {
+        text: 'API Reference',
+        items: [
+          {
+            component: 'ApiPreference',
+            props: { options: ['JavaScript', 'TypeScript'], defaultOption: 'TypeScript' }
+          }
+        ]
+      }
+    ]
+  }
+})
+```
+
 
 ## Layout 具名插槽 {#layout-slots}
 
@@ -153,6 +188,13 @@ export function MyLayout() {
 | `asideTop` / `asideBottom` | `aside-top` / `aside-bottom` | 右侧栏根首/末 |
 | `asideOutlineBefore` / `asideOutlineAfter` | `aside-outline-before` / `aside-outline-after` | 右侧栏大纲前后 |
 | `asideAdsBefore` / `asideAdsAfter` | `aside-ads-before` / `aside-ads-after` | 右侧栏广告区前后（仅在 `themeConfig.carbonAds` 存在时渲染） |
+| `homeHeroBefore` / `homeHeroAfter` | `home-hero-before` / `home-hero-after` | 首页首屏 Hero 前后 |
+| `homeHeroInfoBefore` / `homeHeroInfoAfter` | `home-hero-info-before` / `home-hero-info-after` | Hero 标题区前后 |
+| `homeHeroInfo` | `home-hero-info` | **替换** Hero 默认标题区（标题 + tagline） |
+| `homeHeroActionsBeforeActions` | `home-hero-actions-before-actions` | Hero 按钮容器内、按钮之前（仅有 `hero.actions` 时渲染） |
+| `homeHeroActionsAfter` | `home-hero-actions-after` | Hero 按钮容器之后 |
+| `homeHeroImage` | `home-hero-image` | Hero 图片容器内（**替换**默认图片，同时决定 `has-image` 布局） |
+| `homeFeaturesBefore` / `homeFeaturesAfter` | `home-features-before` / `home-features-after` | 首页特性区前后 |
 
 - 插槽内容渲染在**默认主题既有 DOM 容器内部**（如 `asideOutlineBefore` 与大纲同处 `.asideContent` 滚动区），不套新外壳、不破坏布局；需要留白时由自定义节点自带 class/margin。
 - 需要按页面条件注入（如只对 `layout: 'home'` 显示）时，在自定义 `Layout` 里用 `useData()` 的 `frontmatter` 分支后再把插槽传给 `<Layout …/>`。

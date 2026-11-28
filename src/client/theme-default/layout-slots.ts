@@ -17,6 +17,12 @@
 //   asideTop/asideBottom               VPDocAside 根首/末
 //   asideOutlineBefore/After           VPDocAside 大纲前后
 //   asideAdsBefore/After               VPDocAside 广告区前后
+//   homeHeroBefore/homeHeroAfter       VPHome 首屏 Hero 前后
+//   homeHeroInfoBefore/Info/After      VPHero 标题区前后 / 替换
+//   homeHeroActionsBeforeActions        actions 容器内、按钮之前
+//   homeHeroActionsAfter               actions 容器之后
+//   homeHeroImage                      VPHero 图片容器内(替换默认图片)
+//   homeFeaturesBefore/After           VPHomeFeatures 前后
 //
 // Layout 消费:把 props(直接命名 prop 或 slots 表)归一成 LayoutSlots,
 // 用 LayoutSlotsContext 提供给整棵子树;挂载点组件用 useLayoutSlot(name)
@@ -45,7 +51,18 @@ export const LAYOUT_SLOT_NAMES = [
   'asideOutlineBefore',
   'asideOutlineAfter',
   'asideAdsBefore',
-  'asideAdsAfter'
+  'asideAdsAfter',
+  // 首页链路(对齐 Vue 默认主题 VPHome / VPHero 的具名插槽)
+  'homeHeroBefore',
+  'homeHeroInfoBefore',
+  'homeHeroInfo',
+  'homeHeroInfoAfter',
+  'homeHeroActionsBeforeActions',
+  'homeHeroActionsAfter',
+  'homeHeroImage',
+  'homeHeroAfter',
+  'homeFeaturesBefore',
+  'homeFeaturesAfter'
 ] as const
 
 export type LayoutSlotName = (typeof LAYOUT_SLOT_NAMES)[number]

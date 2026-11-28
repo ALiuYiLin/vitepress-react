@@ -6,6 +6,10 @@ import { SSRIconsContext } from './ssr-icons'
 import { VpStoreProvider, createStore, useData, type VpStore } from './data'
 import { createRouter, type Router } from './router'
 import type { Theme } from './theme'
+import {
+  RegisteredComponentsContext,
+  type RegisteredComponents
+} from './registered-components'
 import { ThemeComponentsContext } from '../theme-default/composables/use-theme-component'
 import { Content } from './components/Content'
 import { syncHead } from './composables/head'
@@ -101,17 +105,28 @@ export async function createApp(
   const router = createRouter(loader, store, Theme.NotFound)
   store.router = router
 
+  // 每个 app 实例一份“按名注册”表:enhanceApp 先填,渲染导航时再查
+  const registeredComponents: RegisteredComponents = new Map()
+
   if (Theme.enhanceApp) {
     const siteData = store.state.data.site
-    await Theme.enhanceApp({ router, siteData })
+    await Theme.enhanceApp({
+      router,
+      siteData,
+      registerComponent: (name, component) => {
+        registeredComponents.set(name, component)
+      }
+    })
   }
 
   const element = (
     <StrictMode>
       <SSRIconsContext.Provider value={options.ssrIcons ?? null}>
-        <VpStoreProvider store={store}>
-          <VitePressApp />
-        </VpStoreProvider>
+        <RegisteredComponentsContext.Provider value={registeredComponents}>
+          <VpStoreProvider store={store}>
+            <VitePressApp />
+          </VpStoreProvider>
+        </RegisteredComponentsContext.Provider>
       </SSRIconsContext.Provider>
     </StrictMode>
   )

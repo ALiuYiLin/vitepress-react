@@ -1,0 +1,102 @@
+.hero-copy-btn {
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  padding: 0 16px;
+  height: 48px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+  user-select: none;
+  max-width: calc(100vw - 2 * 24px);
+  width: 100%;
+}
+
+.hero-copy-btn:hover {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-bg-mute);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+
+.hero-copy-btn:active {
+  transform: translateY(0);
+}
+
+.hero-copy-btn.copied {
+  border-color: var(--vp-c-green-1);
+  background: var(--vp-c-green-dimm-1);
+}
+
+.hero-copy-btn .content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 14px;
+  color: var(--vp-c-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.hero-copy-btn .prompt {
+  color: var(--vp-c-text-3);
+  user-select: none;
+  font-weight: 600;
+}
+
+.hero-copy-btn .command {
+  color: var(--vp-c-text-1);
+  font-weight: 500;
+}
+
+.hero-copy-btn .icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vp-c-text-3);
+  transition: color 0.2s;
+  flex-shrink: 0;
+}
+
+.hero-copy-btn:hover .icon-wrapper {
+  color: var(--vp-c-text-1);
+}
+
+.hero-copy-btn.copied .icon-wrapper {
+  color: var(--vp-c-green-1);
+}
+
+.hero-copy-btn .tooltip {
+  position: absolute;
+  top: -36px;
+  right: 0;
+  background: var(--vp-c-text-1);
+  color: var(--vp-c-bg);
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 10;
+}
+
+/* Tooltip arrow */
+.hero-copy-btn .tooltip::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  right: 12px;
+  width: 8px;
+  height: 8px;
+  background: var(--vp-c-text-1);
+  transform: rotate(45deg);
+}
