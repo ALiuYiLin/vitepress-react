@@ -1,20 +1,20 @@
 # 自动发布（changesets + npm Trusted Publishing / OIDC）
 #
-# 触发后：
-#   - 有 pending changeset → 创建 / 更新 "Version Packages" PR
-#     （版本号 + CHANGELOG + 删除被消费的 .changeset/*.md）
-#   - Version Packages PR 合并后 → 再次触发本 workflow → 构建 + 测试 +
-#     `changeset publish`（latest）+ 打 git tag / 建 GitHub Release
-#   - 没有 changeset 且当前版本已发布 → 什么都不做
+# push 到 main 后按仓库状态分流：
+#   1. 有 pending changeset          → select-mode=version
+#        → version job 开 / 更新 Version Packages PR（只改版本号 / CHANGELOG
+#           / 删除已消费的 changeset，不构建、不测试、不发布）
+#   2. 没有 changeset，版本未发布     → select-mode=publish
+#        → pack job 构建 + 测试 + 打包 tarball
+#        → publish job 用 OIDC 发布到 npm（latest）+ git tag / GitHub Release
+#   3. 没有 changeset，版本已发布     → select-mode=none，各 job 全部跳过
 #
-# 认证走 npm Trusted Publishing（OIDC），不需要 NPM_TOKEN：
-#   - npm 包设置里已配置 Trusted Publisher（GitHub 仓库 + workflow 文件名
-#     `release.yml`），所以这里不能设置 `registry-url` 或 `NODE_AUTH_TOKEN`，
-#     否则 npm 会优先用 token 而不是 OIDC；
-#   - 需要 Node 自带的 npm >= 11.5.1（Node 24 满足）；
-#   - 需要 `id-token: write` 权限，provenance 会自动生成；
-#   - 如果 npm 里给 Trusted Publisher 指定了 Environment，需要在 job 上加
-#     `environment: <名字>`，否则 OIDC 校验会失败。
+# 拆分 job 的目的：只开版本 PR 的 run 不再跑 build/test；id-token 只授予真正
+# 执行发布的 publish job，其余 job 保持最小权限。
+#
+# 认证：npm Trusted Publishing（OIDC），不需要 NPM_TOKEN。前提是 npm 包里已
+# 配置 Trusted Publisher（GitHub 仓库 + workflow 文件名 `release.yml`）。如果
+# 配置里指定了 Environment，需要在 publish job 上加 `environment: <名字>`。
 #
 # 文档站部署是独立工作流（deploy-docs.yml），与本流程互不影响。
 name: Release
@@ -25,27 +25,32 @@ on:
   # 手动触发用于补发 / 重跑：Actions → Release → Run workflow
   workflow_dispatch:
 
+# 默认不给任何权限，各 job 按需声明
+permissions: {}
+
 # 同一分支串行执行，避免两次发布同时改版本号 / 发同一个版本
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
-permissions:
-  contents: write # 推 tag、建 GitHub Release、提交 Version Packages PR 分支
-  pull-requests: write # 创建 / 更新 Version Packages PR
-  id-token: write # npm Trusted Publishing（OIDC）
-
 jobs:
-  release:
-    name: Version & publish
+  # 1. 判断这次该做什么：version / publish / none
+  select-mode:
+    name: Select mode
+    # 只允许从 main 发布（手动触发选错分支时直接跳过）
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
+    permissions:
+      contents: read # actions/checkout
+    outputs:
+      mode: ${{ steps.select-mode.outputs.mode }}
+      publish-plan-artifact-id: ${{ steps.select-mode.outputs.publish-plan-artifact-id }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          # changesets 需要完整历史来生成 changelog / 比较版本
-          fetch-depth: 0
+          persist-credentials: false
 
       # 版本来自 package.json 的 packageManager（pnpm@11.24.0）
       - name: Setup pnpm
@@ -55,64 +60,128 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: pnpm
-          # Trusted Publishing 不设置 registry-url / NODE_AUTH_TOKEN：
-          # npm 会自动检测 OIDC 环境并交换短期凭证
+          package-manager-cache: false
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
         env:
-          # 发布流程不跑浏览器测试，跳过 Chromium 下载
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
 
-      # changesets/action 有两种模式：
-      #   有 pending changeset → 只开 / 更新 Version Packages PR（不发布）
-      #   没有 changeset      → 发布当前版本（已发布则自动跳过）
-      # 先探测状态，只有真正要发布时才构建 + 测试，避免"只开版本 PR"的 run
-      # 白跑一遍 build + test。
-      - name: Detect pending changesets
-        id: pending
-        run: |
-          set -euo pipefail
-          files=$(ls .changeset/*.md 2>/dev/null | grep -v '/README.md' || true)
-          if [ -n "$files" ]; then
-            echo "has=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has=false" >> "$GITHUB_OUTPUT"
-          fi
+      - name: Select mode
+        id: select-mode
+        uses: changesets/action/select-mode@v2
 
-      - name: Check if current version is already published
-        id: registry
-        if: steps.pending.outputs.has == 'false'
-        run: |
-          set -euo pipefail
-          version=$(node -p "require('./package.json').version")
-          if npm view "vitepress-react@$version" version >/dev/null 2>&1; then
-            echo "published=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "published=false" >> "$GITHUB_OUTPUT"
-          fi
+  # 2. 有 changeset：升版本 + 开 / 更新 Version Packages PR（不发布）
+  version:
+    name: Version packages
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'version'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # 提交版本改动
+      pull-requests: write # 创建 / 更新 PR
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      # 发布的是 dist/ 产物，构建必须发生在 changesets/action 之前
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+
+      - name: Version packages
+        id: version
+        uses: changesets/action/version@v2
+
+  # 3. 有未发布版本：构建 + 测试 + 打包 tarball（只读权限，不能发布）
+  pack:
+    name: Pack packages
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      pack-dir-artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+
+      # dist/ 不进仓库，发布的是构建产物
       - name: Build
-        if: steps.pending.outputs.has == 'false' && steps.registry.outputs.published == 'false'
         run: pnpm build
 
       # 不跑 e2e（需要浏览器与站点构建）；类型 + 单元测试作为发布门禁
       - name: Test (types + unit)
-        if: steps.pending.outputs.has == 'false' && steps.registry.outputs.published == 'false'
         run: pnpm test:types && pnpm test:unit
 
-      # 有 changeset → 开/更新 Version Packages PR（不发布）；
-      # 没有 changeset → 执行 publish（版本已存在时 changesets 自动跳过）
-      - name: Create release PR or publish
-        id: changesets
-        uses: changesets/action@v1
+      - name: Pack
+        id: pack
+        uses: changesets/action/pack@v2
         with:
-          version: pnpm changeset:version
-          publish: pnpm changeset:publish
-          commit: 'chore: release'
-          title: 'chore: version packages'
-          createGithubReleases: true
+          publish-plan-artifact-id: ${{ needs.select-mode.outputs.publish-plan-artifact-id }}
+
+  # 4. 发布 tarball 到 npm，并推送 git tag / 创建 GitHub Release
+  #    只有这个 job 需要 id-token: write
+  publish:
+    name: Publish to npm
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # 推 git tag / 创建 GitHub Release
+      id-token: write # npm Trusted Publishing（OIDC）
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+          # Trusted Publishing 不设置 registry-url / NODE_AUTH_TOKEN
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+
+      - name: Publish
+        uses: changesets/action/publish@v2
+        with:
+          pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}
