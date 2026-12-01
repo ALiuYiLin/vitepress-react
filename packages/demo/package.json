@@ -23,8 +23,8 @@
       "default": "./dist/plugin.js"
     },
     "./react": {
-      "types": "./dist/react.d.ts",
-      "default": "./dist/react.js"
+      "types": "./dist/demo.d.ts",
+      "default": "./dist/demo.js"
     },
     "./style.css": "./dist/style.css",
     "./package.json": "./package.json"
