@@ -1,1 +1,1 @@
-export { Mermaid } from '@mdit-react/mermaid/react'
+export { Mermaid } from '@mdit-react/mermaid/runtime'

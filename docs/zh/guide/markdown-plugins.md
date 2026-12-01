@@ -77,8 +77,8 @@ export default function Counter() {
 
 ```tsx
 // .vitepress-react/components/Demo.tsx
-import { createDemo } from '@mdit-react/demo/react'
-import type { DemoModule } from '@mdit-react/demo/react'
+import { createDemo } from '@mdit-react/demo/runtime'
+import type { DemoModule } from '@mdit-react/demo/runtime'
 
 export const Demo = createDemo(
   import.meta.glob<DemoModule>('../../examples/**/*.tsx', { eager: true })
@@ -133,7 +133,7 @@ import { Mermaid } from '../../.vitepress-react/components/Mermaid.tsx'
 
 ```md
 <script>
-import { Mermaid } from '@mdit-react/mermaid/react'
+import { Mermaid } from '@mdit-react/mermaid/runtime'
 </script>
 ```
 

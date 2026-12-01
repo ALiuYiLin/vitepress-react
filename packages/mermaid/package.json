@@ -19,18 +19,18 @@
   ],
   "exports": {
     ".": {
-      "types": "./dist/plugin.d.ts",
-      "default": "./dist/plugin.js"
+      "types": "./dist/build/index.d.ts",
+      "default": "./dist/build/index.js"
     },
-    "./react": {
-      "types": "./dist/mermaid.d.ts",
-      "default": "./dist/mermaid.js"
+    "./runtime": {
+      "types": "./dist/runtime/index.d.ts",
+      "default": "./dist/runtime/index.js"
     },
-    "./style.css": "./dist/style.css",
+    "./style.css": "./dist/runtime/style.css",
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json && node -e \"require('node:fs').copyFileSync('src/style.css','dist/style.css')\"",
+    "build": "tsc -p tsconfig.json && node -e \"require('node:fs').copyFileSync('src/runtime/style.css','dist/runtime/style.css')\"",
     "dev": "tsc -p tsconfig.json --watch"
   },
   "dependencies": {
