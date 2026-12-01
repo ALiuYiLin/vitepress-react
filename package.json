@@ -62,6 +62,7 @@
   "scripts": {
     "dev": "tsdown --watch --sourcemap",
     "build": "tsdown && pnpm typecheck && node scripts/genWebTypes.ts && pnpm build:check",
+    "build:packages": "pnpm -r --filter \"./packages/*\" build",
     "build:check": "publint && attw --pack . --profile esm-only",
     "typecheck": "tsc -p tsconfig.shared.json && tsc -p tsconfig.client.json && tsc -p tsconfig.node.json",
     "test": "pnpm --aggregate-output --reporter=append-only '/^test:(types|unit|init)$/'",

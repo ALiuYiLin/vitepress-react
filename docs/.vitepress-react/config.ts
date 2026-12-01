@@ -4,6 +4,8 @@ import {
   type HeadConfig
 } from 'vitepress-react'
 import jsxScopedVitePlugin from '@10coding/vite-plugin-jsx-scoped'
+import { demoPlugin } from '@mdit-react/demo'
+import { mermaidPlugin } from '@mdit-react/mermaid'
 import {
   groupIconMdPlugin,
   groupIconVitePlugin,
@@ -78,6 +80,8 @@ export default defineConfig({
     ...zhMarkdown,
     config(md) {
       md.use(groupIconMdPlugin)
+      md.use(demoPlugin, { examplesDir: 'examples' })
+      md.use(mermaidPlugin)
     }
   },
 

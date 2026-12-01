@@ -1,0 +1,98 @@
+/* :::demo 容器：对齐 Element Plus 的 demo 布局 */
+
+.demo-block__desc {
+  margin: 20px 0 8px;
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.demo-block__desc p {
+  margin: 0;
+}
+
+.demo-block__desc code {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--vp-c-bg-alt);
+  font-size: 13px;
+}
+
+.demo-block {
+  margin: 12px 0 24px;
+  overflow: hidden;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  background: var(--vp-c-bg);
+}
+
+.demo-block__showcase {
+  padding: 24px;
+  background: var(--vp-c-bg-soft);
+}
+
+.demo-block__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.demo-block__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--vp-c-text-3);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+
+.demo-block__action:hover {
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg-alt);
+}
+
+.demo-block__source {
+  max-height: 420px;
+  overflow: auto;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.demo-block__source > div[class*='language-'] {
+  margin: 0;
+  border-radius: 0;
+}
+
+.demo-block__source pre {
+  margin: 0;
+}
+
+.demo-block__collapse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 44px;
+  border: 0;
+  border-top: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.demo-block__collapse:hover {
+  color: var(--vp-c-brand-1);
+}

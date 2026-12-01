@@ -1,0 +1,172 @@
+/* :::mermaid */
+
+.mermaid-diagram {
+  margin: 24px 0;
+  padding: 10px 20px 20px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  background: var(--vp-c-bg-soft);
+  text-align: center;
+}
+
+.mermaid-diagram__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -2px 0 8px;
+}
+
+.mermaid-diagram__hint {
+  color: var(--vp-c-text-3);
+  font-size: 12px;
+}
+
+.mermaid-diagram__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.mermaid-diagram__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-2);
+  font-size: 12px;
+  cursor: pointer;
+  opacity: 0.78;
+  transition:
+    opacity 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.mermaid-diagram__action:hover,
+.mermaid-diagram__action:focus-visible {
+  opacity: 1;
+  color: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-1);
+}
+
+.mermaid-diagram__action svg {
+  width: 15px;
+  height: 15px;
+}
+
+.mermaid-diagram__stage,
+.mermaid-diagram__stage * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mermaid-diagram__stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+
+.mermaid-diagram__stage.is-dragging {
+  cursor: grabbing;
+}
+
+.mermaid-diagram__zoom {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.mermaid-diagram__zoom svg {
+  max-width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.mermaid-diagram__fallback {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  background: transparent;
+}
+
+.mermaid-diagram__error {
+  width: 100%;
+  margin: 0;
+  color: var(--vp-c-danger-1);
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+body.mermaid-fullscreen-open {
+  overflow: hidden;
+}
+
+.mermaid-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.mermaid-fullscreen__panel {
+  position: relative;
+  width: min(96vw, 1800px);
+  max-height: 92vh;
+  overflow: auto;
+  padding: 48px 24px 24px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 14px;
+  background: var(--vp-c-bg);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+}
+
+.mermaid-fullscreen__panel .mermaid-diagram__stage {
+  min-height: 60vh;
+}
+
+.mermaid-fullscreen__hint {
+  position: absolute;
+  left: 16px;
+  bottom: 4px;
+  color: var(--vp-c-text-3);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.mermaid-fullscreen__close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--vp-c-text-2);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mermaid-fullscreen__close:hover {
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg-alt);
+}
