@@ -148,6 +148,7 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
         { text: 'frontmatter', link: 'frontmatter' },
         { text: '在 Markdown 中使用 React', link: 'using-react' },
         { text: 'md 页面 scoped 样式', link: 'md-scoped-demo' },
+      { text: 'Markdown 插件', link: 'markdown-plugins' },
         { text: '国际化', link: 'i18n' }
       ]
     },
