@@ -41,6 +41,11 @@ jobs:
           # 这几项检查不需要浏览器
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
 
+      # tsdown 会生成 src/client/shared.ts 和 src/node/shared.ts（gitignore），
+      # 后面的 test:types 依赖这两个生成文件和 dist 类型
+      - name: Build
+        run: pnpm build
+
       # test:types 会先构建 packages/*，再做全部 tsc；unit 直接跑 src
       - name: Typecheck and unit tests
         run: pnpm test:types && pnpm test:unit
