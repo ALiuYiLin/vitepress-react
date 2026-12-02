@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.2
+
+### Patch Changes
+
+- 4d56008: 优化文档页渲染：为 `.vp-doc` 的直接子元素启用 `content-visibility: auto`，并设置 `contain-intrinsic-size` 预估高度。
+
 ## 2.0.1
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @mdit-react/mermaid
 
+## 0.1.2
+
+### Patch Changes
+
+- 631bbb1: 补充中英文 README（英文为默认），完善安装、配置和导出说明。
+
 ## 0.1.1
 
 ### Patch Changes
