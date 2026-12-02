@@ -1,6 +1,6 @@
 {
   "name": "@mdit-react/demo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Markdown demo blocks for vitepress-react: a :::demo container and a React Demo component.",
   "type": "module",
   "license": "MIT",
