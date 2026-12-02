@@ -140,6 +140,10 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # @mdit-react/* 的 tarball 里也要带 dist，先构建 workspace 包
+      - name: Build workspace packages
+        run: pnpm build:packages
+
       # 不跑 e2e（需要浏览器与站点构建）；类型 + 单元测试作为发布门禁
       - name: Test (types + unit)
         run: pnpm test:types && pnpm test:unit
