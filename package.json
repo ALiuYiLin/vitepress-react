@@ -66,7 +66,7 @@
     "build:check": "publint && attw --pack . --profile esm-only",
     "typecheck": "tsc -p tsconfig.shared.json && tsc -p tsconfig.client.json && tsc -p tsconfig.node.json",
     "test": "pnpm --aggregate-output --reporter=append-only '/^test:(types|unit|init)$/'",
-    "test:types": "tsc -p __tests__/unit && tsc -p __tests__/e2e && tsc -p __tests__/init && tsc -p __tests__/base && tsc -p docs",
+    "test:types": "pnpm build:packages && tsc -p __tests__/unit && tsc -p __tests__/e2e && tsc -p __tests__/init && tsc -p __tests__/base && tsc -p docs",
     "test:base": "pnpm -F=tests-base test",
     "test:unit": "vitest run -r __tests__/unit",
     "test:unit:watch": "vitest -r __tests__/unit",
