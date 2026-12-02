@@ -12,7 +12,8 @@
     "url": "git+https://github.com/ALiuYiLin/vitepress-react.git"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.zh-CN.md"
   ],
   "sideEffects": [
     "**/*.css"
