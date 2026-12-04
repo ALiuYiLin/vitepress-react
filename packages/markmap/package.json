@@ -1,6 +1,6 @@
 {
   "name": "@mdit-react/markmap",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Markmap mindmaps for vitepress-react: a :::markmap container and a React Markmap component.",
   "type": "module",
   "license": "MIT",
