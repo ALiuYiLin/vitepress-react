@@ -123,23 +123,11 @@ demo/counter
 
 ## Mermaid 图表 {#mermaid}
 
-### 导入组件 {#mermaid-import}
+### 组件自动导入 {#mermaid-import}
 
-在页面里导入 `Mermaid` 组件：
+`:::mermaid` 渲染时会把 `import { Mermaid } from '@mdit-react/mermaid/runtime'` 注入页面模块，页面里不需要手写 `<script>`。
 
-```md
-<script>
-import { Mermaid } from '../../.vitepress-react/components/Mermaid.tsx'
-</script>
-```
-
-或者直接从包导入：
-
-```md
-<script>
-import { Mermaid } from '@mdit-react/mermaid/runtime'
-</script>
-```
+如果页面已经有同名导入（例如自定义的 `Mermaid` 包装组件），显式导入优先，插件不会重复注入。
 
 ### 使用 {#mermaid-usage}
 
@@ -153,10 +141,6 @@ graph TD
 
 实际效果：
 
-<script>
-import { Mermaid } from '../../.vitepress-react/components/Mermaid.tsx'
-</script>
-
 :::mermaid
 graph TD
   A[Markdown] --> B[Mermaid 组件]
@@ -167,23 +151,11 @@ graph TD
 
 ## Markmap 思维导图 {#markmap}
 
-### 导入组件 {#markmap-import}
+### 组件自动导入 {#markmap-import}
 
-在页面里导入 `Markmap` 组件：
+`:::markmap` 渲染时会把 `import { Markmap } from '@mdit-react/markmap/runtime'` 注入页面模块，页面里不需要手写 `<script>`。
 
-```md
-<script>
-import { Markmap } from '../../.vitepress-react/components/Markmap.tsx'
-</script>
-```
-
-或者直接从包导入：
-
-```md
-<script>
-import { Markmap } from '@mdit-react/markmap/runtime'
-</script>
-```
+如果页面已经有同名导入（例如自定义的 `Markmap` 包装组件），显式导入优先，插件不会重复注入。
 
 ### 使用 {#markmap-usage}
 
@@ -200,10 +172,6 @@ import { Markmap } from '@mdit-react/markmap/runtime'
 ```
 
 实际效果：
-
-<script>
-import { Markmap } from '../../.vitepress-react/components/Markmap.tsx'
-</script>
 
 :::markmap
 # vitepress-react
@@ -248,7 +216,7 @@ Markmap 支持拖动平移、滚轮缩放、点击节点折叠，右上角工具
 | `:::demo 找不到示例文件：...` | 路径写错，或 `examplesDir` 不是 docs 根目录下的相对路径 |
 | 示例区域显示“未找到示例组件” | wrapper 的 `import.meta.glob` 路径没覆盖到示例文件，或示例没有 `default` 导出 |
 | 页面报 `Demo is not defined` | 页面 `<script>` 里没有导入 wrapper 组件 |
-| Mermaid 不渲染 | 页面没有导入 `Mermaid` 组件，或没有引入 `@mdit-react/mermaid/style.css` |
-| Markmap 不渲染 | 页面没有导入 `Markmap` 组件，或没有引入 `@mdit-react/markmap/style.css` |
+| Mermaid 不渲染 | 没有引入 `@mdit-react/mermaid/style.css`，或页面里覆盖了同名 `Mermaid` 组件但实现不兼容 |
+| Markmap 不渲染 | 没有引入 `@mdit-react/markmap/style.css`，或页面里覆盖了同名 `Markmap` 组件但实现不兼容 |
 | Markmap 显示 `:::markmap 内容不能为空` | 容器里没有 Markdown 大纲；至少写一个标题或列表 |
 | 样式缺失 | 主题入口漏了 `@mdit-react/demo/style.css` / `@mdit-react/mermaid/style.css` / `@mdit-react/markmap/style.css` |

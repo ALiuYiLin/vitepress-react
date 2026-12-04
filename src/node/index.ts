@@ -20,6 +20,8 @@ export * from './utils/getGitTimestamp'
 export type {
   HeadConfig,
   Header,
+  MarkdownEnv,
+  MarkdownImport,
   MarkdownLocaleOptions,
   SiteData
 } from '../../types/shared'

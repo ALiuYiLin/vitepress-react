@@ -45,10 +45,6 @@ export default Theme
 ### 3. Use it in Markdown
 
 ```md
-<script>
-import { Markmap } from '@mdit-react/markmap/runtime'
-</script>
-
 :::markmap
 # Project
 ## Compile
@@ -59,6 +55,8 @@ import { Markmap } from '@mdit-react/markmap/runtime'
 - SSR
 :::
 ```
+
+`:::markmap` automatically injects `import { Markmap } from '@mdit-react/markmap/runtime'` into the page module. An explicit import with the same local name still wins.
 
 The map is rendered on the client, follows the light/dark theme, and supports drag to pan, wheel zoom, click-to-fold, and a toolbar with zoom, fit and expand-all.
 

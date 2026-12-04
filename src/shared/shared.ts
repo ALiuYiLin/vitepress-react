@@ -18,6 +18,7 @@ export type {
   LocaleConfig,
   LocaleSpecificConfig,
   MarkdownEnv,
+  MarkdownImport,
   MarkdownLocaleOptions,
   PageData,
   PageDataPayload,

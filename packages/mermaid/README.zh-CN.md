@@ -45,16 +45,14 @@ export default Theme
 ### 3. 在 Markdown 中使用
 
 ```md
-<script>
-import { Mermaid } from '@mdit-react/mermaid/runtime'
-</script>
-
 :::mermaid
 graph TD
   A[Markdown] --> B[Mermaid 组件]
   B --> C[SVG]
 :::
 ```
+
+`:::mermaid` 会自动把 `import { Mermaid } from '@mdit-react/mermaid/runtime'` 注入页面模块；如果页面里已有同名显式导入，以显式导入为准。
 
 图表在客户端渲染，会跟随明暗主题，并支持 Ctrl/Cmd + 滚轮缩放、拖动平移、重置和全屏。
 

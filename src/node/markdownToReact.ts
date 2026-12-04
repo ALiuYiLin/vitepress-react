@@ -219,7 +219,8 @@ export async function createMarkdownToReactRenderFn(
       pageData,
       jsxStore,
       scopedCssEnabled,
-      contentAssets
+      contentAssets,
+      env.imports
     )
 
     debug(`[render] ${file} in ${Date.now() - start}ms.`)

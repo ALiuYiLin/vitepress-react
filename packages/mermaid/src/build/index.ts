@@ -67,9 +67,23 @@ export function mermaidPlugin(md: any, options: MermaidPluginOptions = {}) {
     { alt: ['paragraph', 'reference', 'blockquote', 'list'] }
   )
 
-  md.renderer.rules.mermaid = (tokens: any[], idx: number) => {
+  md.renderer.rules.mermaid = (
+    tokens: any[],
+    idx: number,
+    _options: any,
+    env: any
+  ) => {
     const code = tokens[idx].content.trim()
     const encoded = encodeURIComponent(code)
+
+    if (env) {
+      ;(env.imports ??= []).push({
+        name: componentName,
+        as: 'Mermaid',
+        from: '@mdit-react/mermaid/runtime'
+      })
+    }
+
     return `<${componentName} code="${encoded}" />`
   }
 }

@@ -75,8 +75,22 @@ export function markmapPlugin(md: any, options: MarkmapPluginOptions = {}) {
     { alt: ['paragraph', 'reference', 'blockquote', 'list'] }
   )
 
-  md.renderer.rules.markmap = (tokens: any[], idx: number) => {
+  md.renderer.rules.markmap = (
+    tokens: any[],
+    idx: number,
+    _options: any,
+    env: any
+  ) => {
     const source = tokens[idx].content.trim()
+
+    if (env) {
+      ;(env.imports ??= []).push({
+        name: componentName,
+        as: 'Markmap',
+        from: '@mdit-react/markmap/runtime'
+      })
+    }
+
     return `<${componentName} code="${encodeURIComponent(source)}" />`
   }
 }

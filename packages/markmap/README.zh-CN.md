@@ -45,10 +45,6 @@ export default Theme
 ### 3. 在 Markdown 中使用
 
 ```md
-<script>
-import { Markmap } from '@mdit-react/markmap/runtime'
-</script>
-
 :::markmap
 # 项目
 ## 编译
@@ -59,6 +55,8 @@ import { Markmap } from '@mdit-react/markmap/runtime'
 - SSR
 :::
 ```
+
+`:::markmap` 会自动把 `import { Markmap } from '@mdit-react/markmap/runtime'` 注入页面模块；如果页面里已有同名显式导入，以显式导入为准。
 
 思维导图在客户端渲染，跟随站点明暗主题，支持拖动平移、滚轮缩放、点击节点折叠，右上角工具栏提供缩放、适配视图与展开全部。
 
