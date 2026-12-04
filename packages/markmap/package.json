@@ -20,10 +20,12 @@
   ],
   "exports": {
     ".": {
+      "source": "./src/build/index.ts",
       "types": "./dist/build/index.d.ts",
       "default": "./dist/build/index.js"
     },
     "./runtime": {
+      "source": "./src/runtime/index.tsx",
       "types": "./dist/runtime/index.d.ts",
       "default": "./dist/runtime/index.js"
     },

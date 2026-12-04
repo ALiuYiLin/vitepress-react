@@ -6,6 +6,7 @@
     "jsx": "react-jsx",
     "allowImportingTsExtensions": true,
     "noEmit": true,
+    "customConditions": ["source"],
     "types": ["node", "vite/client"]
   },
   "include": ["**/*", ".vitepress-react/**/*"]
