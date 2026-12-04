@@ -55,29 +55,27 @@ export default function Counter() {
 }
 ```
 
-### 4. 创建 `Demo` wrapper
+### 4. 注册示例组件
 
-包本身不能 glob 你的项目目录，所以由站点用 `import.meta.glob` 提供示例注册表：
+包本身不能 glob 你的项目目录，所以在主题入口用 `configureDemo` 注册一次：
 
-```tsx
-// .vitepress-react/components/Demo.tsx
-import { createDemo } from '@mdit-react/demo/runtime'
+```ts
+// .vitepress-react/theme/index.ts
+import { configureDemo } from '@mdit-react/demo/runtime'
 import type { DemoModule } from '@mdit-react/demo/runtime'
 
-export const Demo = createDemo(
+configureDemo(
   import.meta.glob<DemoModule>('../../examples/**/*.tsx', { eager: true })
 )
 ```
 
-wrapper 只写一次，页面里导入即可。
+注册后 `:::demo` 会自动导入 `Demo` 组件，页面里不再需要 `<script>`。
+
+需要多个示例目录或独立注册表时，可以改用 `createDemo`；页面显式导入同名组件时以显式导入为准。
 
 ### 5. 在 Markdown 中使用
 
 ```md
-<script>
-import { Demo } from '../../.vitepress-react/components/Demo.tsx'
-</script>
-
 :::demo 一个计数器
 demo/counter
 :::
@@ -98,7 +96,7 @@ demo/counter
 | 导入                         | 运行环境    | 内容                        |
 | ---------------------------- | ----------- | --------------------------- |
 | `@mdit-react/demo`           | Node（构建）| `demoPlugin`、类型          |
-| `@mdit-react/demo/runtime`   | React / SSR | `Demo`、`createDemo`、类型  |
+| `@mdit-react/demo/runtime`   | React / SSR | `Demo`、`configureDemo`、`createDemo`、类型 |
 | `@mdit-react/demo/style.css` | 浏览器      | 默认样式                    |
 
 ## License

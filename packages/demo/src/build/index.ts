@@ -75,7 +75,7 @@ export function demoPlugin(md: any, options: DemoPluginOptions = {}) {
     validate(params: string) {
       return /^demo(?:\s|$)/.test(params.trim())
     },
-    render(tokens: any[], idx: number) {
+    render(tokens: any[], idx: number, _options: any, env: any) {
       const token = tokens[idx]
       const matched = token.info.trim().match(/^demo\s*(.*)$/)
 
@@ -83,6 +83,14 @@ export function demoPlugin(md: any, options: DemoPluginOptions = {}) {
         const description = matched?.[1] ?? ''
         const sourceFile = token.meta?.sourceFile ?? ''
         const rawSource = token.meta?.rawSource ?? ''
+
+        if (env) {
+          ;(env.imports ??= []).push({
+            name: componentName,
+            as: 'Demo',
+            from: '@mdit-react/demo/runtime'
+          })
+        }
 
         return `<${componentName} path="${sourceFile}" raw-source="${encodeURIComponent(rawSource)}" description="${encodeURIComponent(md.render(description))}">`
       }

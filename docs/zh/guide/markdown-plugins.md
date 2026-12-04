@@ -1,24 +1,25 @@
 ---
-description: 为 vitepress-react 站点安装 Demo 与 Mermaid 两个独立的 Markdown 插件：示例块与图表。
+description: 为 vitepress-react 站点安装 Demo、Mermaid 与 Markmap 三个独立的 Markdown 插件：示例块、图表与思维导图。
 ---
 
-# Markdown 插件：Demo 与 Mermaid {#markdown-plugins}
+# Markdown 插件：Demo、Mermaid 与 Markmap {#markdown-plugins}
 
-::: warning 这两个插件需要自行安装
-`@mdit-react/demo` 和 `@mdit-react/mermaid` 是**独立的配套包**，不是 vitepress-react 内置的 Markdown 扩展。需要先安装、再在站点配置里注册，插件才会生效。
+::: warning 这些插件需要自行安装
+`@mdit-react/demo`、`@mdit-react/mermaid` 和 `@mdit-react/markmap` 是**独立的配套包**，不是 vitepress-react 内置的 Markdown 扩展。需要先安装、再在站点配置里注册，插件才会生效。
 
 vitepress-react 自带的 Markdown 扩展（容器、代码组、高亮、锚点等）见 [Markdown 扩展](./markdown)。
 :::
 
-两个插件分别做两件事：
+三个插件分别做三件事：
 
 - **Demo**：`:::demo` 读取一个示例组件文件，渲染示例 + 可折叠源码 + 复制按钮。
 - **Mermaid**：`:::mermaid` 把 Mermaid 代码块渲染成可缩放、可全屏的图表。
+- **Markmap**：`:::markmap` 把 Markdown 大纲渲染成可缩放、可折叠的思维导图。
 
 ## 安装 {#install}
 
 ```bash
-pnpm add -D @mdit-react/demo @mdit-react/mermaid
+pnpm add -D @mdit-react/demo @mdit-react/mermaid @mdit-react/markmap
 ```
 
 ## 配置 {#setup}
@@ -29,6 +30,7 @@ pnpm add -D @mdit-react/demo @mdit-react/mermaid
 // .vitepress-react/config.ts
 import { defineConfig } from 'vitepress-react'
 import { demoPlugin } from '@mdit-react/demo'
+import { markmapPlugin } from '@mdit-react/markmap'
 import { mermaidPlugin } from '@mdit-react/mermaid'
 
 export default defineConfig({
@@ -39,18 +41,20 @@ export default defineConfig({
         examplesDir: 'examples'
       })
       md.use(mermaidPlugin)
+      md.use(markmapPlugin)
     }
   }
 })
 ```
 
-在主题入口引入两个包的样式：
+在主题入口引入三个包的样式：
 
 ```ts
 // .vitepress-react/theme/index.ts
 import Theme from 'vitepress-react/theme'
 import '@mdit-react/demo/style.css'
 import '@mdit-react/mermaid/style.css'
+import '@mdit-react/markmap/style.css'
 
 export default Theme
 ```
@@ -73,25 +77,21 @@ export default function Counter() {
 
 ### 注册示例组件 {#demo-registry}
 
-包本身不知道你的示例目录，所以用一个几行的 wrapper 把 `import.meta.glob` 的结果交给 `createDemo`：
+包本身不知道你的示例目录，所以在主题入口用 `configureDemo` 注册一次：
 
-```tsx
-// .vitepress-react/components/Demo.tsx
-import { createDemo } from '@mdit-react/demo/runtime'
+```ts
+// .vitepress-react/theme/index.ts
+import { configureDemo } from '@mdit-react/demo/runtime'
 import type { DemoModule } from '@mdit-react/demo/runtime'
 
-export const Demo = createDemo(
+configureDemo(
   import.meta.glob<DemoModule>('../../examples/**/*.tsx', { eager: true })
 )
 ```
 
-这个 wrapper 只写一次；之后每个页面导入它即可：
+注册后 `:::demo` 会自动导入 `Demo` 组件，页面里不需要再写 `<script>`。
 
-```md
-<script>
-import { Demo } from '../../.vitepress-react/components/Demo.tsx'
-</script>
-```
+需要多个示例目录、或想使用独立注册表时，仍可以用 `createDemo` 创建自己的 `Demo` 组件；页面显式导入同名组件时以显式导入为准。
 
 ### 使用 {#demo-usage}
 
@@ -105,10 +105,6 @@ demo/counter
 
 实际效果：
 
-<script>
-import { Demo } from '../../.vitepress-react/components/Demo.tsx'
-</script>
-
 :::demo 一个计数器，点击按钮会增加计数，展开源码可以看到 `examples/demo/counter.tsx`
 demo/counter
 :::
@@ -119,23 +115,11 @@ demo/counter
 
 ## Mermaid 图表 {#mermaid}
 
-### 导入组件 {#mermaid-import}
+### 组件自动导入 {#mermaid-import}
 
-在页面里导入 `Mermaid` 组件：
+`:::mermaid` 渲染时会把 `import { Mermaid } from '@mdit-react/mermaid/runtime'` 注入页面模块，页面里不需要手写 `<script>`。
 
-```md
-<script>
-import { Mermaid } from '../../.vitepress-react/components/Mermaid.tsx'
-</script>
-```
-
-或者直接从包导入：
-
-```md
-<script>
-import { Mermaid } from '@mdit-react/mermaid/runtime'
-</script>
-```
+如果页面已经有同名导入（例如自定义的 `Mermaid` 包装组件），显式导入优先，插件不会重复注入。
 
 ### 使用 {#mermaid-usage}
 
@@ -149,10 +133,6 @@ graph TD
 
 实际效果：
 
-<script>
-import { Mermaid } from '../../.vitepress-react/components/Mermaid.tsx'
-</script>
-
 :::mermaid
 graph TD
   A[Markdown] --> B[Mermaid 组件]
@@ -160,6 +140,42 @@ graph TD
 :::
 
 图表支持 Ctrl/Cmd + 滚轮缩放、拖动平移、全屏查看；主题切换时会自动重新渲染。
+
+## Markmap 思维导图 {#markmap}
+
+### 组件自动导入 {#markmap-import}
+
+`:::markmap` 渲染时会把 `import { Markmap } from '@mdit-react/markmap/runtime'` 注入页面模块，页面里不需要手写 `<script>`。
+
+如果页面已经有同名导入（例如自定义的 `Markmap` 包装组件），显式导入优先，插件不会重复注入。
+
+### 使用 {#markmap-usage}
+
+```md
+:::markmap
+# vitepress-react
+## 编译
+- Markdown
+- JSX 区域识别
+## 渲染
+- React 组件
+- SSR
+:::
+```
+
+实际效果：
+
+:::markmap
+# vitepress-react
+## 编译
+- Markdown
+- JSX 区域识别
+## 渲染
+- React 组件
+- SSR
+:::
+
+Markmap 支持拖动平移、滚轮缩放、点击节点折叠，右上角工具栏提供缩放、适配视图和展开全部；颜色会跟随站点明暗主题切换。
 
 ## 选项 {#options}
 
@@ -177,12 +193,21 @@ graph TD
 | --- | --- | --- | --- |
 | `componentName` | `string` | `'Mermaid'` | 生成的组件标签名（PascalCase） |
 
+### `markmapPlugin`
+
+| 选项 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `componentName` | `string` | `'Markmap'` | 生成的组件标签名（PascalCase） |
+
+`Markmap` 组件还支持 `height`（默认 `420`）、`toolbar`（默认 `true`）和 `foldLevel` 属性。
+
 ## 常见问题 {#troubleshooting}
 
 | 现象 | 原因 / 解决 |
 | --- | --- |
 | `:::demo 找不到示例文件：...` | 路径写错，或 `examplesDir` 不是 docs 根目录下的相对路径 |
-| 示例区域显示“未找到示例组件” | wrapper 的 `import.meta.glob` 路径没覆盖到示例文件，或示例没有 `default` 导出 |
-| 页面报 `Demo is not defined` | 页面 `<script>` 里没有导入 wrapper 组件 |
-| Mermaid 不渲染 | 页面没有导入 `Mermaid` 组件，或没有引入 `@mdit-react/mermaid/style.css` |
-| 样式缺失 | 主题入口漏了 `@mdit-react/demo/style.css` / `@mdit-react/mermaid/style.css` |
+| 示例区域显示“未找到示例组件” | 主题入口没有调用 `configureDemo`，`import.meta.glob` 路径没覆盖到示例文件，或示例没有 `default` 导出 |
+| Mermaid 不渲染 | 没有引入 `@mdit-react/mermaid/style.css`，或页面里覆盖了同名 `Mermaid` 组件但实现不兼容 |
+| Markmap 不渲染 | 没有引入 `@mdit-react/markmap/style.css`，或页面里覆盖了同名 `Markmap` 组件但实现不兼容 |
+| Markmap 显示 `:::markmap 内容不能为空` | 容器里没有 Markdown 大纲；至少写一个标题或列表 |
+| 样式缺失 | 主题入口漏了 `@mdit-react/demo/style.css` / `@mdit-react/mermaid/style.css` / `@mdit-react/markmap/style.css` |

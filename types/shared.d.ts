@@ -551,6 +551,26 @@ export type AdditionalConfigLoader<ThemeConfig = any> = (
 /**
  * The environment object passed to `markdown-it` when rendering a page.
  */
+/**
+ * A module import requested by a markdown-it plugin while rendering a page.
+ * The page module builder hoists these to the generated module top and treats
+ * the local name as a component binding.
+ */
+export interface MarkdownImport {
+  /**
+   * The local binding name used in the generated page module.
+   */
+  name: string
+  /**
+   * The exported name to import. Defaults to `name`.
+   */
+  as?: string
+  /**
+   * The module specifier to import from.
+   */
+  from: string
+}
+
 export interface MarkdownEnv {
   /**
    * The raw markdown content, with the frontmatter stripped.
@@ -579,6 +599,11 @@ export interface MarkdownEnv {
    * data-vp-jsx 占位还原)。结构同 PlaceholderStore:{ html: string }[]。
    */
   jsxStore?: { html: string }[]
+  /**
+   * Module imports requested by markdown-it plugins (e.g. a component that a
+   * container renders). They are hoisted into the generated page module.
+   */
+  imports?: MarkdownImport[]
   /**
    * The title extracted by `@mdit-vue/plugin-title`.
    */

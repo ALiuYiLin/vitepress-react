@@ -45,16 +45,14 @@ export default Theme
 ### 3. Use it in Markdown
 
 ```md
-<script>
-import { Mermaid } from '@mdit-react/mermaid/runtime'
-</script>
-
 :::mermaid
 graph TD
   A[Markdown] --> B[Mermaid component]
   B --> C[SVG]
 :::
 ```
+
+`:::mermaid` automatically injects `import { Mermaid } from '@mdit-react/mermaid/runtime'` into the page module. An explicit import with the same local name still wins.
 
 The diagram is rendered on the client, follows the light/dark theme, and supports Ctrl/Cmd + wheel zoom, drag to pan, reset and fullscreen.
 

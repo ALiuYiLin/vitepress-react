@@ -55,29 +55,27 @@ export default function Counter() {
 }
 ```
 
-### 4. Create the `Demo` wrapper
+### 4. Register the example registry
 
-The package cannot glob your project directory, so the site provides the example registry with `import.meta.glob`:
+The package cannot glob your project directory, so register the examples once in the theme entry:
 
-```tsx
-// .vitepress-react/components/Demo.tsx
-import { createDemo } from '@mdit-react/demo/runtime'
+```ts
+// .vitepress-react/theme/index.ts
+import { configureDemo } from '@mdit-react/demo/runtime'
 import type { DemoModule } from '@mdit-react/demo/runtime'
 
-export const Demo = createDemo(
+configureDemo(
   import.meta.glob<DemoModule>('../../examples/**/*.tsx', { eager: true })
 )
 ```
 
-The wrapper is written once; every page imports it.
+After that, `:::demo` auto-imports the `Demo` component; pages no longer need a `<script>` block.
+
+Use `createDemo` instead when you need multiple example directories or a separate registry. An explicit import with the same local name still wins.
 
 ### 5. Use it in Markdown
 
 ```md
-<script>
-import { Demo } from '../../.vitepress-react/components/Demo.tsx'
-</script>
-
 :::demo A small counter
 demo/counter
 :::
@@ -98,7 +96,7 @@ The first line is the description, the second line is the example path (without 
 | Import                    | Environment        | Contents                    |
 | ------------------------- | ------------------ | --------------------------- |
 | `@mdit-react/demo`        | Node (build time)  | `demoPlugin`, types         |
-| `@mdit-react/demo/runtime`| React / SSR        | `Demo`, `createDemo`, types |
+| `@mdit-react/demo/runtime`| React / SSR        | `Demo`, `configureDemo`, `createDemo`, types |
 | `@mdit-react/demo/style.css` | Browser        | Default styles              |
 
 ## License

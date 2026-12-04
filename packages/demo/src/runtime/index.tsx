@@ -27,19 +27,9 @@ function normalizeKey(file: string, dir: string): string {
   return key.replace(/\.(?:tsx|jsx|ts|js)$/, '')
 }
 
-/**
- * 把 `import.meta.glob('../../examples/**\/*.tsx', { eager: true })` 的结果
- * 转成 Demo 可用的组件表。包内不能 glob 宿主目录，所以由站点显式创建：
- *
- * ```tsx
- * export const Demo = createDemo(
- *   import.meta.glob('../../examples/**\/*.tsx', { eager: true }),
- * )
- * ```
- */
-export function createDemo(
+function buildComponents(
   modules: Record<string, DemoModule>,
-  options: CreateDemoOptions = {}
+  options: CreateDemoOptions
 ) {
   const dir = options.dir ?? 'examples'
   const components: Record<string, ComponentType<any>> = {}
@@ -48,6 +38,42 @@ export function createDemo(
     const component = typeof mod === 'function' ? mod : mod.default
     if (component) components[normalizeKey(file, dir)] = component
   }
+
+  return components
+}
+
+let defaultComponents: Record<string, ComponentType<any>> = {}
+
+/**
+ * 注册全站示例组件表。通常在主题入口调用一次：
+ *
+ * ```ts
+ * import { configureDemo } from '@mdit-react/demo/runtime'
+ * import type { DemoModule } from '@mdit-react/demo/runtime'
+ *
+ * configureDemo(
+ *   import.meta.glob<DemoModule>('../../examples/**\/*.tsx', { eager: true })
+ * )
+ * ```
+ *
+ * 注册后 `:::demo` 会自动导入 `Demo` 组件，页面里不再需要 `<script>`。
+ */
+export function configureDemo(
+  modules: Record<string, DemoModule>,
+  options: CreateDemoOptions = {}
+) {
+  defaultComponents = buildComponents(modules, options)
+}
+
+/**
+ * 创建独立的 Demo 组件（多个示例目录或需要不同注册表时使用）。
+ * 包内不能 glob 宿主目录，所以模块表仍由站点提供。
+ */
+export function createDemo(
+  modules: Record<string, DemoModule>,
+  options: CreateDemoOptions = {}
+) {
+  const components = buildComponents(modules, options)
 
   return function DemoFromRegistry(props: Omit<DemoProps, 'components'>) {
     return <Demo {...props} components={components} />
@@ -124,7 +150,8 @@ export function Demo({
 }: DemoProps) {
   const [sourceVisible, setSourceVisible] = useState(false)
   const [copied, setCopied] = useState(false)
-  const Component = components?.[path]
+  const registry = components ?? defaultComponents
+  const Component = registry[path]
 
   const copyCode = async () => {
     if (!rawSource) return

@@ -31,6 +31,10 @@ peerDependencyRules:
 
 overrides:
   esbuild: '-'
+  # @markmap/parse requires yaml ^2.9.1; without a single resolution Vite's
+  # peer context splits and docs gets a second copy of jsx-scoped (whose
+  # process-level registry must be shared with the core pipeline).
+  yaml: 2.9.1
 
 shellEmulator: true
 
