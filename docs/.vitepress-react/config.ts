@@ -5,6 +5,7 @@ import {
 } from 'vitepress-react'
 import jsxScopedVitePlugin from '@10coding/vite-plugin-jsx-scoped'
 import { demoPlugin } from '@mdit-react/demo'
+import { markmapPlugin } from '@mdit-react/markmap'
 import { mermaidPlugin } from '@mdit-react/mermaid'
 import {
   groupIconMdPlugin,
@@ -82,6 +83,7 @@ export default defineConfig({
       md.use(groupIconMdPlugin)
       md.use(demoPlugin, { examplesDir: 'examples' })
       md.use(mermaidPlugin)
+      md.use(markmapPlugin)
     }
   },
 

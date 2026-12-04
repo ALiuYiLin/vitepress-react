@@ -15,6 +15,7 @@
     "@10coding/vite-plugin-jsx-scoped": "^0.4.1",
     "@lunariajs/core": "^0.1.1",
     "@mdit-react/demo": "workspace:*",
+    "@mdit-react/markmap": "workspace:*",
     "@mdit-react/mermaid": "workspace:*",
     "markdown-it-mathjax3": "^4.3.2",
     "open-cli": "^9.0.0",

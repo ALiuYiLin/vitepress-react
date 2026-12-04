@@ -1,0 +1,56 @@
+/* :::markmap */
+
+.markmap-diagram {
+  margin: 24px 0;
+  overflow: hidden;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  background: var(--vp-c-bg-soft);
+}
+
+.markmap-diagram__stage {
+  position: relative;
+  width: 100%;
+  min-height: 320px;
+  overflow: hidden;
+}
+
+.markmap-diagram__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.markmap-diagram__toolbar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+}
+
+.markmap-diagram__toolbar .markmap-toolbar {
+  border-color: var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.markmap-diagram__fallback,
+.markmap-diagram__error {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 16px 20px;
+  overflow: auto;
+  border: 0;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.markmap-diagram__error {
+  color: var(--vp-c-danger-1);
+}
