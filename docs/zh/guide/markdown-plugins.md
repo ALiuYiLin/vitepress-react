@@ -77,25 +77,21 @@ export default function Counter() {
 
 ### 注册示例组件 {#demo-registry}
 
-包本身不知道你的示例目录，所以用一个几行的 wrapper 把 `import.meta.glob` 的结果交给 `createDemo`：
+包本身不知道你的示例目录，所以在主题入口用 `configureDemo` 注册一次：
 
-```tsx
-// .vitepress-react/components/Demo.tsx
-import { createDemo } from '@mdit-react/demo/runtime'
+```ts
+// .vitepress-react/theme/index.ts
+import { configureDemo } from '@mdit-react/demo/runtime'
 import type { DemoModule } from '@mdit-react/demo/runtime'
 
-export const Demo = createDemo(
+configureDemo(
   import.meta.glob<DemoModule>('../../examples/**/*.tsx', { eager: true })
 )
 ```
 
-这个 wrapper 只写一次；之后每个页面导入它即可：
+注册后 `:::demo` 会自动导入 `Demo` 组件，页面里不需要再写 `<script>`。
 
-```md
-<script>
-import { Demo } from '../../.vitepress-react/components/Demo.tsx'
-</script>
-```
+需要多个示例目录、或想使用独立注册表时，仍可以用 `createDemo` 创建自己的 `Demo` 组件；页面显式导入同名组件时以显式导入为准。
 
 ### 使用 {#demo-usage}
 
@@ -108,10 +104,6 @@ demo/counter
 第一行是描述，第二行是 `examplesDir` 下的示例路径（不带扩展名），`:::` 结束。
 
 实际效果：
-
-<script>
-import { Demo } from '../../.vitepress-react/components/Demo.tsx'
-</script>
 
 :::demo 一个计数器，点击按钮会增加计数，展开源码可以看到 `examples/demo/counter.tsx`
 demo/counter
@@ -214,8 +206,7 @@ Markmap 支持拖动平移、滚轮缩放、点击节点折叠，右上角工具
 | 现象 | 原因 / 解决 |
 | --- | --- |
 | `:::demo 找不到示例文件：...` | 路径写错，或 `examplesDir` 不是 docs 根目录下的相对路径 |
-| 示例区域显示“未找到示例组件” | wrapper 的 `import.meta.glob` 路径没覆盖到示例文件，或示例没有 `default` 导出 |
-| 页面报 `Demo is not defined` | 页面 `<script>` 里没有导入 wrapper 组件 |
+| 示例区域显示“未找到示例组件” | 主题入口没有调用 `configureDemo`，`import.meta.glob` 路径没覆盖到示例文件，或示例没有 `default` 导出 |
 | Mermaid 不渲染 | 没有引入 `@mdit-react/mermaid/style.css`，或页面里覆盖了同名 `Mermaid` 组件但实现不兼容 |
 | Markmap 不渲染 | 没有引入 `@mdit-react/markmap/style.css`，或页面里覆盖了同名 `Markmap` 组件但实现不兼容 |
 | Markmap 显示 `:::markmap 内容不能为空` | 容器里没有 Markdown 大纲；至少写一个标题或列表 |
