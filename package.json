@@ -30,14 +30,17 @@
     "./dist/*": "./dist/*",
     "./package.json": "./package.json",
     "./client": {
+      "source": "./src/client/index.ts",
       "types": "./client.d.ts",
       "default": "./dist/client/index.js"
     },
     "./theme": {
+      "source": "./src/client/theme-default/index.ts",
       "types": "./theme.d.ts",
       "default": "./dist/client/theme-default/index.js"
     },
     "./theme-without-fonts": {
+      "source": "./src/client/theme-default/without-fonts.ts",
       "types": "./theme-without-fonts.d.ts",
       "default": "./dist/client/theme-default/without-fonts.js"
     }

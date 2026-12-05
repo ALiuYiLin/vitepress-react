@@ -1,4 +1,5 @@
 ---
+'vitepress-react': patch
 '@mdit-react/demo': patch
 '@mdit-react/mermaid': patch
 '@mdit-react/markmap': patch

@@ -6,8 +6,15 @@
     "jsx": "react-jsx",
     "allowImportingTsExtensions": true,
     "noEmit": true,
+    // workspace 包的 exports.source 条件仅用于 IDE/类型解析
     "customConditions": ["source"],
-    "types": ["node", "vite/client"]
+    "types": ["node", "vite/client"],
+    // vitepress-react/theme 解析到源码后会引入客户端虚拟模块，补齐 shim
+    "paths": {
+      "@siteData": ["../src/client/shims.d.ts"],
+      "@theme/index": ["../src/client/shims.d.ts"],
+      "@localSearchIndex": ["../src/client/shims.d.ts"]
+    }
   },
   "include": ["**/*", ".vitepress-react/**/*"]
 }
